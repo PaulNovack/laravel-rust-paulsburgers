@@ -4,7 +4,9 @@ BurgerJoint is a kiosk-style, voice-enabled ordering demo built with Laravel for
 
 ## Run locally
 
-1. Configure `.env` for a supported database. The selected database driver must be enabled in `Cargo.toml`.
+FYI: I commited some files that would normally not be commited just to make set up a little easier.  Since nothing here is really sensitive information.
+
+1. Copy the checked-in `.env.example` to `.env` and configure it for a supported database. The selected database driver must be enabled in `Cargo.toml`. Keep `.env` private; do not commit it.
 2. Install frontend dependencies and build the Rust application:
 
    ```sh
@@ -28,13 +30,13 @@ BurgerJoint is a kiosk-style, voice-enabled ordering demo built with Laravel for
 
 ## Run with Docker
 
-Docker Compose builds the Rust application and frontend, starts MySQL, applies migrations, seeds every restaurant and menu JSON file in `database/data/menus/` on the first setup, creates an administrator, and downloads the speech models:
+No `.env` setup is required for Docker. From the repository root, run this one command:
 
 ```sh
 ./docker/up.sh -d
 ```
 
-Open `http://localhost:8000`. The generated administrator email and password are printed on first run and saved in the ignored `.env.docker` file. MySQL is available to host tools at `127.0.0.1:3308`; the app connects to it internally on port `3306`. The first run downloads about 200 MiB of Whisper and Piper model files and needs internet access.
+The script creates a private `.env.docker` file with generated credentials if it does not already exist, then Docker Compose builds the Rust application and frontend, starts MySQL, applies migrations, seeds every restaurant and menu JSON file in `database/data/menus/` on the first setup, creates an administrator, and downloads the speech models. Neither `.env` nor `.env.docker` should be committed to the repository; `.env.example` is the local-development template. Open `http://localhost:8000`. The generated administrator email and password are printed on first run and saved in `.env.docker`. MySQL is available to host tools at `127.0.0.1:3308`; the app connects to it internally on port `3306`. The first run downloads about 200 MiB of Whisper and Piper model files and needs internet access.
 
 The app's host port defaults to `8000`; change `APP_PORT` in `.env.docker` if another local app is already using that port.
 
