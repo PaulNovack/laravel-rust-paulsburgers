@@ -1,0 +1,1998 @@
+{
+  "tax_rate": 0.0825,
+  "restaurant_name": "Nona's Italian Grill",
+  "restaurant_slug": "nonas-italian-grill",
+  "menu_name": "Dinner Menu",
+  "menu_slug": "dinner-menu",
+  "toppings": [
+    "Ketchup",
+    "Ranch Dressing"
+  ],
+  "modifier_aliases": {
+    "Ranch Dressing": [
+      "ranch",
+      "ranch dressing"
+    ]
+  },
+  "speech_replacements": [
+    {
+      "heard_phrase": "summary",
+      "replacement_phrase": "submarine"
+    },
+    {
+      "heard_phrase": "i went",
+      "replacement_phrase": "i want"
+    },
+    {
+      "heard_phrase": "garlic break",
+      "replacement_phrase": "garlic bread"
+    },
+    {
+      "heard_phrase": "view cutlet",
+      "replacement_phrase": "veal cutlet"
+    },
+    {
+      "heard_phrase": "new york salish",
+      "replacement_phrase": "new york sandwich"
+    }
+  ],
+  "speech_phrase_replacements": [
+    {
+      "heard_phrase": "remove big ziti siciolana",
+      "replacement_phrase": "remove number 81"
+    },
+    {
+      "heard_phrase": "I had a number 8",
+      "replacement_phrase": "add #8"
+    }
+  ],
+  "item_customizations_enabled": true,
+  "customization_groups": {
+    "legacy-category-nona-s-pizza-1-extra-toppings": {
+      "name": "Extra toppings",
+      "required": false,
+      "read_options_aloud": false,
+      "min_selections": 0,
+      "max_selections": null,
+      "options": [
+        {
+          "name": "Mushrooms",
+          "aliases": [
+            "mushroom"
+          ],
+          "price_delta_cents": 100,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Black Olives",
+          "aliases": [
+            "black olive"
+          ],
+          "price_delta_cents": 100,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Green Olives",
+          "aliases": [
+            "green olive"
+          ],
+          "price_delta_cents": 100,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Artichoke",
+          "aliases": [
+            "artichokes",
+            "artichoke hearts"
+          ],
+          "price_delta_cents": 100,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Onion",
+          "aliases": [
+            "onions"
+          ],
+          "price_delta_cents": 100,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Diced Tomatoes",
+          "aliases": [
+            "diced tomato",
+            "tomatoes"
+          ],
+          "price_delta_cents": 100,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Fresh Garlic",
+          "aliases": [
+            "garlic"
+          ],
+          "price_delta_cents": 100,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Jalapeño",
+          "aliases": [
+            "jalapeno",
+            "jalapenos"
+          ],
+          "price_delta_cents": 100,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Bell Pepper",
+          "aliases": [
+            "bell peppers",
+            "green pepper"
+          ],
+          "price_delta_cents": 100,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Pepperoni",
+          "aliases": [],
+          "price_delta_cents": 150,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Sausage",
+          "aliases": [
+            "italian sausage"
+          ],
+          "price_delta_cents": 150,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Hamburger",
+          "aliases": [
+            "ground beef"
+          ],
+          "price_delta_cents": 150,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Meatballs",
+          "aliases": [
+            "meatball"
+          ],
+          "price_delta_cents": 150,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Ham",
+          "aliases": [],
+          "price_delta_cents": 150,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Salami",
+          "aliases": [],
+          "price_delta_cents": 150,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Bacon",
+          "aliases": [],
+          "price_delta_cents": 150,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        }
+      ]
+    },
+    "legacy-category-sandwiches-1-side-substitution": {
+      "name": "Side substitution",
+      "required": false,
+      "read_options_aloud": false,
+      "min_selections": 0,
+      "max_selections": 1,
+      "options": [
+        {
+          "name": "Marinara pasta",
+          "aliases": [],
+          "price_delta_cents": 299,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Alfredo pasta",
+          "aliases": [],
+          "price_delta_cents": 299,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Tomato cream pasta",
+          "aliases": [],
+          "price_delta_cents": 299,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        }
+      ]
+    },
+    "legacy-category-soups-and-salads-1-salad-dressing": {
+      "name": "Salad dressing",
+      "required": false,
+      "read_options_aloud": false,
+      "min_selections": 0,
+      "max_selections": 1,
+      "options": [
+        {
+          "name": "Ranch Dressing",
+          "aliases": [
+            "ranch"
+          ],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Italian Dressing",
+          "aliases": [
+            "italian"
+          ],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Balsamic Vinaigrette",
+          "aliases": [
+            "balsamic"
+          ],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Caesar Dressing",
+          "aliases": [
+            "caesar"
+          ],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Blue Cheese Dressing",
+          "aliases": [
+            "bleu cheese",
+            "blue cheese"
+          ],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Honey Mustard Dressing",
+          "aliases": [
+            "honey mustard"
+          ],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Thousand Island Dressing",
+          "aliases": [
+            "thousand island"
+          ],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "French Dressing",
+          "aliases": [
+            "french"
+          ],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        }
+      ]
+    }
+  },
+  "display_settings": {
+    "order_display_id": 1,
+    "rotation_interval_seconds": 5,
+    "displays": [
+      {
+        "id": 1,
+        "show_order": true,
+        "mode": "menu",
+        "categories": [],
+        "item_ids": [
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          116
+        ],
+        "category_order": []
+      },
+      {
+        "id": 2,
+        "show_order": true,
+        "mode": "menu",
+        "categories": [],
+        "item_ids": [
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          89,
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          127
+        ],
+        "category_order": []
+      },
+      {
+        "id": 3,
+        "show_order": false,
+        "mode": "menu",
+        "categories": [],
+        "item_ids": [
+          99,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          128,
+          129,
+          130,
+          131,
+          132,
+          133,
+          134,
+          135,
+          136,
+          137,
+          138,
+          139,
+          140,
+          141,
+          142
+        ],
+        "category_order": []
+      }
+    ]
+  },
+  "menu_settings": {
+    "active": true,
+    "primary_color": "#C2410C",
+    "accent_color": "#FFEDD5",
+    "background_color": "#22ece8",
+    "surface_color": "#FFFFFF",
+    "layout": "compact",
+    "item_columns": 3,
+    "speech_display_scale": "normal",
+    "customization_group_font_scale": "small"
+  },
+  "items": {
+    "101": {
+      "id": 101,
+      "name": "Supreme",
+      "type": "food",
+      "category": "Nona’s Pizza",
+      "description": "Pepperoni, Hamburger, Onions, Bell Pepper, Mushrooms, Black Olives, Mozzarella and Pizza Sauce",
+      "size": null,
+      "image_display_size": "off",
+      "price": 16.5,
+      "toppings": [],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-nona-s-pizza-1-extra-toppings"
+      ],
+      "active": true
+    },
+    "102": {
+      "id": 102,
+      "name": "Margherita",
+      "type": "food",
+      "category": "Nona’s Pizza",
+      "description": "Olive Oil, Fresh Sliced Tomatoes, Mozzarella Cheese and Fresh Basil",
+      "size": null,
+      "image_display_size": "off",
+      "price": 14.0,
+      "toppings": [],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-nona-s-pizza-1-extra-toppings"
+      ],
+      "active": true
+    },
+    "103": {
+      "id": 103,
+      "name": "Alfredo Chicken",
+      "type": "food",
+      "category": "Nona’s Pizza",
+      "description": "Alfredo, Parsley, Grilled Chicken, Parmesan, and Mozzarella Cheese",
+      "size": null,
+      "image_display_size": "off",
+      "price": 15.5,
+      "toppings": [],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-nona-s-pizza-1-extra-toppings"
+      ],
+      "active": true
+    },
+    "104": {
+      "id": 104,
+      "name": "14\" 2 Toppings",
+      "type": "food",
+      "category": "Nona’s Pizza",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 13.0,
+      "toppings": [],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-nona-s-pizza-1-extra-toppings"
+      ],
+      "active": true
+    },
+    "105": {
+      "id": 105,
+      "name": "Meat Lover",
+      "type": "food",
+      "category": "Nona’s Pizza",
+      "description": "Pepperoni, Italian Sausage, Hamburger, Meatball, Mozzarella and Pizza Sauce",
+      "size": null,
+      "image_display_size": "off",
+      "price": 17.0,
+      "toppings": [],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-nona-s-pizza-1-extra-toppings"
+      ],
+      "active": true
+    },
+    "106": {
+      "id": 106,
+      "name": "Garden",
+      "type": "food",
+      "category": "Nona’s Pizza",
+      "description": "Onion, Mushrooms, Bell Pepper, Black Olives, Green Olives, Mozzarella and Pizza Sauce",
+      "size": null,
+      "image_display_size": "off",
+      "price": 14.5,
+      "toppings": [],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-nona-s-pizza-1-extra-toppings"
+      ],
+      "active": true
+    },
+    "107": {
+      "id": 107,
+      "name": "Mediterranean",
+      "type": "food",
+      "category": "Nona’s Pizza",
+      "description": "Olive Oil, Kalamata Olives, Diced Tomatoes, Onions, Artichokes and Feta Cheese",
+      "size": null,
+      "image_display_size": "off",
+      "price": 16.0,
+      "toppings": [],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-nona-s-pizza-1-extra-toppings"
+      ],
+      "active": true
+    },
+    "108": {
+      "id": 108,
+      "name": "5 Cheese",
+      "type": "food",
+      "category": "Nona’s Pizza",
+      "description": "Parmesan, Provolone, Feta, Mozzarella, and Alfredo Sauce",
+      "size": null,
+      "image_display_size": "off",
+      "price": 15.0,
+      "toppings": [],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-nona-s-pizza-1-extra-toppings"
+      ],
+      "active": true
+    },
+    "109": {
+      "id": 109,
+      "name": "Spicy Shrimp Prosciutto",
+      "type": "food",
+      "category": "Seafood",
+      "description": "Shrimp, prosciutto and spicy Alfredo sauce topped with green onions on penne pasta",
+      "size": null,
+      "image_display_size": "off",
+      "price": 15.09,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "110": {
+      "id": 110,
+      "name": "Seafood Marinara",
+      "type": "food",
+      "category": "Seafood",
+      "description": "Shrimp, calamari, scallops, and spicy marinara sauce with fettuccine pasta",
+      "size": null,
+      "image_display_size": "off",
+      "price": 15.09,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "111": {
+      "id": 111,
+      "name": "Shrimp Limone",
+      "type": "food",
+      "category": "Seafood",
+      "description": "Sautéed shrimp, tomatoes, artichoke hearts and angel hair pasta all topped with a lemon butter sauce",
+      "size": null,
+      "image_display_size": "off",
+      "price": 14.09,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "112": {
+      "id": 112,
+      "name": "Sam’s Seafood",
+      "type": "food",
+      "category": "Seafood",
+      "description": "Shrimp, crab meat, scallops, tomatoes and linguine topped with a spicy clam sauce",
+      "size": null,
+      "image_display_size": "off",
+      "price": 18.09,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "113": {
+      "id": 113,
+      "name": "Seafood Alfredo",
+      "type": "food",
+      "category": "Seafood",
+      "description": "Shrimp, calamari, scallops, tomato, and spicy Alfredo sauce with fettuccine pasta",
+      "size": null,
+      "image_display_size": "off",
+      "price": 15.09,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "114": {
+      "id": 114,
+      "name": "Tilapia",
+      "type": "food",
+      "category": "Seafood",
+      "description": "Grilled tilapia, shrimp, scallops and angel hair pasta topped with a lemon butter sauce",
+      "size": null,
+      "image_display_size": "off",
+      "price": 16.09,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "115": {
+      "id": 115,
+      "name": "Salmon",
+      "type": "food",
+      "category": "Seafood",
+      "description": "Grilled salmon, tomatoes, artichoke hearts, spinach and angel hair pasta topped with a lemon butter sauce",
+      "size": null,
+      "image_display_size": "off",
+      "price": 15.09,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "116": {
+      "id": 116,
+      "name": "Create Your Own Pasta",
+      "type": "food",
+      "category": "Nona's Classic Pastas",
+      "description": "Choose your pasta, sauce and add protein for a like extra!",
+      "size": null,
+      "image_display_size": "off",
+      "price": 8.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "117": {
+      "id": 117,
+      "name": "Chicken Fingers",
+      "type": "food",
+      "category": "Kid’s Menu",
+      "description": "Served with fries",
+      "size": null,
+      "image_display_size": "off",
+      "price": 5.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "118": {
+      "id": 118,
+      "name": "Pasta with Sauce",
+      "type": "food",
+      "category": "Kid’s Menu",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 4.29,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "119": {
+      "id": 119,
+      "name": "Nona's Penne and Cheese",
+      "type": "food",
+      "category": "Kid’s Menu",
+      "description": "Nona's version of Mac and Cheese",
+      "size": null,
+      "image_display_size": "off",
+      "price": 4.69,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "120": {
+      "id": 120,
+      "name": "Side of Meatballs",
+      "type": "food",
+      "category": "Sides",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 3.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "121": {
+      "id": 121,
+      "name": "Side of Chicken",
+      "type": "food",
+      "category": "Sides",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 3.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "122": {
+      "id": 122,
+      "name": "Side of French Fries",
+      "type": "food",
+      "category": "Sides",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 2.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "123": {
+      "id": 123,
+      "name": "Side of Mashed Potatoes",
+      "type": "food",
+      "category": "Sides",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 2.95,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "124": {
+      "id": 124,
+      "name": "Side of Italian Sausage",
+      "type": "food",
+      "category": "Sides",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 3.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "125": {
+      "id": 125,
+      "name": "Side of Shrimp",
+      "type": "food",
+      "category": "Sides",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 4.69,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "126": {
+      "id": 126,
+      "name": "Side of Vegetables",
+      "type": "food",
+      "category": "Sides",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 4.49,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "127": {
+      "id": 127,
+      "name": "Herbs and Oil",
+      "type": "food",
+      "category": "Sides",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 1.75,
+      "toppings": [],
+      "aliases": [
+        "Side Herbs and Oil",
+        "Side of Herbs and Oil",
+        "number 127",
+        "#127"
+      ],
+      "active": true
+    },
+    "128": {
+      "id": 128,
+      "name": "Coke",
+      "type": "drink",
+      "category": "Drinks",
+      "description": "Refill available",
+      "size": null,
+      "image_display_size": "off",
+      "price": 2.69,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "129": {
+      "id": 129,
+      "name": "Sprite",
+      "type": "drink",
+      "category": "Drinks",
+      "description": "Refill available",
+      "size": null,
+      "image_display_size": "off",
+      "price": 2.69,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "130": {
+      "id": 130,
+      "name": "Lemonade",
+      "type": "drink",
+      "category": "Drinks",
+      "description": "Refill available",
+      "size": null,
+      "image_display_size": "off",
+      "price": 2.69,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "131": {
+      "id": 131,
+      "name": "Unsweet Tea",
+      "type": "drink",
+      "category": "Drinks",
+      "description": "Refill available",
+      "size": null,
+      "image_display_size": "off",
+      "price": 2.69,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "132": {
+      "id": 132,
+      "name": "Coffee",
+      "type": "drink",
+      "category": "Drinks",
+      "description": "Refill available",
+      "size": null,
+      "image_display_size": "off",
+      "price": 1.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "133": {
+      "id": 133,
+      "name": "Hot Tea",
+      "type": "drink",
+      "category": "Drinks",
+      "description": "Refill available",
+      "size": null,
+      "image_display_size": "off",
+      "price": 1.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "134": {
+      "id": 134,
+      "name": "Apple Juice",
+      "type": "drink",
+      "category": "Drinks",
+      "description": "Non-refill available",
+      "size": null,
+      "image_display_size": "off",
+      "price": 1.8,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "135": {
+      "id": 135,
+      "name": "Diet Coke",
+      "type": "drink",
+      "category": "Drinks",
+      "description": "Refill available",
+      "size": null,
+      "image_display_size": "off",
+      "price": 2.69,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "136": {
+      "id": 136,
+      "name": "Root Beer",
+      "type": "drink",
+      "category": "Drinks",
+      "description": "Refill available",
+      "size": null,
+      "image_display_size": "off",
+      "price": 2.69,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "137": {
+      "id": 137,
+      "name": "Dr. Pepper",
+      "type": "drink",
+      "category": "Drinks",
+      "description": "Refill available",
+      "size": null,
+      "image_display_size": "off",
+      "price": 2.69,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "138": {
+      "id": 138,
+      "name": "Sweet Tea",
+      "type": "drink",
+      "category": "Drinks",
+      "description": "Refills available",
+      "size": null,
+      "image_display_size": "off",
+      "price": 2.69,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "139": {
+      "id": 139,
+      "name": "Decaf Coffee",
+      "type": "drink",
+      "category": "Drinks",
+      "description": "Refill available",
+      "size": null,
+      "image_display_size": "off",
+      "price": 1.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "140": {
+      "id": 140,
+      "name": "San Pellegrino",
+      "type": "drink",
+      "category": "Drinks",
+      "description": "Non-refill available",
+      "size": null,
+      "image_display_size": "off",
+      "price": 3.19,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "141": {
+      "id": 141,
+      "name": "Strawberry Lemonade",
+      "type": "drink",
+      "category": "Drinks",
+      "description": "Non-refill available",
+      "size": null,
+      "image_display_size": "off",
+      "price": 2.19,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "142": {
+      "id": 142,
+      "name": "14\" Alfredo",
+      "type": "food",
+      "category": "Nona’s Pizza",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 13.0,
+      "toppings": [],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-nona-s-pizza-1-extra-toppings"
+      ],
+      "active": true
+    },
+    "53": {
+      "id": 53,
+      "name": "Mozzarella Sticks",
+      "type": "food",
+      "category": "Appetizers",
+      "description": "Fried mozzarella served with marinara",
+      "size": null,
+      "image_display_size": "off",
+      "price": 6.49,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "54": {
+      "id": 54,
+      "name": "Classic Calamari",
+      "type": "food",
+      "category": "Appetizers",
+      "description": "Fried calamari served with marinara",
+      "size": null,
+      "image_display_size": "off",
+      "price": 8.19,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "55": {
+      "id": 55,
+      "name": "Fried Asparagus",
+      "type": "food",
+      "category": "Appetizers",
+      "description": "Fried asparagus, chopped shrimp, tomato, fresh basil, and lemon butter sauce. Add crabmeat for $2.99",
+      "size": null,
+      "image_display_size": "off",
+      "price": 9.0,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "56": {
+      "id": 56,
+      "name": "Toasted Ravioli",
+      "type": "food",
+      "category": "Appetizers",
+      "description": "Fried ravioli served with marinara",
+      "size": null,
+      "image_display_size": "off",
+      "price": 6.39,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "57": {
+      "id": 57,
+      "name": "Garlic Bread with Cheese",
+      "type": "food",
+      "category": "Appetizers",
+      "description": "Our delicious garlic bread with melted mozzarella served with marinara sauce",
+      "size": null,
+      "image_display_size": "off",
+      "price": 1.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "58": {
+      "id": 58,
+      "name": "Fried Zucchini",
+      "type": "food",
+      "category": "Appetizers",
+      "description": "Fried zucchini served with marinara",
+      "size": null,
+      "image_display_size": "off",
+      "price": 6.69,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "59": {
+      "id": 59,
+      "name": "Stuffed Mushrooms",
+      "type": "food",
+      "category": "Appetizers",
+      "description": "Italian sausage, breadcrumbs, tomato and mozzarella topped off with a crab sauce",
+      "size": null,
+      "image_display_size": "off",
+      "price": 9.0,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "60": {
+      "id": 60,
+      "name": "Bruschetta",
+      "type": "food",
+      "category": "Appetizers",
+      "description": "Tomatoes, garlic, fresh basil, pesto, and mozzarella on toasted French bread. Add crabmeat for $2.99",
+      "size": null,
+      "image_display_size": "off",
+      "price": 6.39,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "61": {
+      "id": 61,
+      "name": "Caprese Salad",
+      "type": "food",
+      "category": "Appetizers",
+      "description": "Fresh mozzarella and basil, tomato, red onions all topped with balsamic vinaigrette",
+      "size": null,
+      "image_display_size": "off",
+      "price": 7.19,
+      "toppings": [],
+      "aliases": [
+        "Caprese Salad",
+        "Caprizy Salad",
+        "number 61",
+        "#61"
+      ],
+      "active": true
+    },
+    "62": {
+      "id": 62,
+      "name": "Herbs and Oil",
+      "type": "food",
+      "category": "Appetizers",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 1.79,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "63": {
+      "id": 63,
+      "name": "Nona's Salmon Salad",
+      "type": "food",
+      "category": "Soups and Salads",
+      "description": "Mixed lettuce, tomato, cucumber, ham, provolone, red onions, and salmon",
+      "size": null,
+      "image_display_size": "off",
+      "price": 11.99,
+      "toppings": [],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-soups-and-salads-1-salad-dressing"
+      ],
+      "active": true
+    },
+    "64": {
+      "id": 64,
+      "name": "Antipasto Insalata",
+      "type": "food",
+      "category": "Soups and Salads",
+      "description": "Mixed lettuce, provolone, salami, ham, tomato, red onion and hard-boiled egg",
+      "size": null,
+      "image_display_size": "off",
+      "price": 9.49,
+      "toppings": [],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-soups-and-salads-1-salad-dressing"
+      ],
+      "active": true
+    },
+    "65": {
+      "id": 65,
+      "name": "Mediterranean Salad",
+      "type": "food",
+      "category": "Soups and Salads",
+      "description": "Mixed lettuce, gorgonzola cheese, cucumber, walnuts, artichoke and tomato",
+      "size": null,
+      "image_display_size": "off",
+      "price": 8.99,
+      "toppings": [],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-soups-and-salads-1-salad-dressing"
+      ],
+      "active": true
+    },
+    "66": {
+      "id": 66,
+      "name": "Mafalda Salad",
+      "type": "food",
+      "category": "Soups and Salads",
+      "description": "Fresh mozzarella, basil, sliced tomato, and red onion with grilled salmon topped with house balsamic vinaigrette",
+      "size": null,
+      "image_display_size": "off",
+      "price": 11.99,
+      "toppings": [],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-soups-and-salads-1-salad-dressing"
+      ],
+      "active": true
+    },
+    "67": {
+      "id": 67,
+      "name": "Soup and Salad",
+      "type": "food",
+      "category": "Soups and Salads",
+      "description": "A side salad and a cup of soup",
+      "size": null,
+      "image_display_size": "off",
+      "price": 6.5,
+      "toppings": [],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-soups-and-salads-1-salad-dressing"
+      ],
+      "active": true
+    },
+    "68": {
+      "id": 68,
+      "name": "Chicken Parmigiana Sandwich",
+      "type": "food",
+      "category": "Sandwiches",
+      "description": "Italian breaded chicken, marinara and melted mozzarella",
+      "size": null,
+      "image_display_size": "off",
+      "price": 9.99,
+      "toppings": [],
+      "aliases": [
+        "Chicken Parmigiana Sandwich",
+        "Chicken Parmesan Sandwich",
+        "Chicken Parmesan",
+        "number 68",
+        "#68"
+      ],
+      "customization_group_ids": [
+        "legacy-category-sandwiches-1-side-substitution"
+      ],
+      "active": true
+    },
+    "69": {
+      "id": 69,
+      "name": "Eggplant Parmigiana Sandwich",
+      "type": "food",
+      "category": "Sandwiches",
+      "description": "Italian breaded eggplant, marinara and melted mozzarella",
+      "size": null,
+      "image_display_size": "off",
+      "price": 9.49,
+      "toppings": [],
+      "aliases": [
+        "Eggplant Parmigiana Sandwich",
+        "Eggplant Parmesan Sandwich",
+        "Eggplant Parmigiana",
+        "Eggplant Parmesan",
+        "number 69",
+        "#69"
+      ],
+      "customization_group_ids": [
+        "legacy-category-sandwiches-1-side-substitution"
+      ],
+      "active": true
+    },
+    "70": {
+      "id": 70,
+      "name": "Pollo Avocado Sandwich",
+      "type": "food",
+      "category": "Sandwiches",
+      "description": "Grilled chicken, sliced avocado, red onions, fresh mozzarella and balsamic vinaigrette",
+      "size": null,
+      "image_display_size": "off",
+      "price": 10.49,
+      "toppings": [],
+      "aliases": [
+        "Pollo Avocado Sandwich",
+        "Chicken Avocado Sandwich",
+        "Chicken Avocado",
+        "number 70",
+        "#70"
+      ],
+      "customization_group_ids": [
+        "legacy-category-sandwiches-1-side-substitution"
+      ],
+      "active": true
+    },
+    "71": {
+      "id": 71,
+      "name": "Veal Cutlet Sandwich",
+      "type": "food",
+      "category": "Sandwiches",
+      "description": "Veal, onions, bell peppers, marinara, and melted mozzarella",
+      "size": null,
+      "image_display_size": "off",
+      "price": 10.99,
+      "toppings": [],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-sandwiches-1-side-substitution"
+      ],
+      "active": true
+    },
+    "72": {
+      "id": 72,
+      "name": "Melting Meatball Sandwich",
+      "type": "food",
+      "category": "Sandwiches",
+      "description": "Sliced meatballs, marinara and melted mozzarella",
+      "size": null,
+      "image_display_size": "off",
+      "price": 9.49,
+      "toppings": [],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-sandwiches-1-side-substitution"
+      ],
+      "active": true
+    },
+    "73": {
+      "id": 73,
+      "name": "Submarine Sandwich",
+      "type": "food",
+      "category": "Sandwiches",
+      "description": "Salami, ham, pepperoni, provolone, lettuce, tomato, and a side of Italian dressing",
+      "size": null,
+      "image_display_size": "off",
+      "price": 9.49,
+      "toppings": [],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-sandwiches-1-side-substitution"
+      ],
+      "active": true
+    },
+    "74": {
+      "id": 74,
+      "name": "New York Sandwich",
+      "type": "food",
+      "category": "Sandwiches",
+      "description": "Italian sausage, onions, bell peppers, marinara, and melted mozzarella",
+      "size": null,
+      "image_display_size": "off",
+      "price": 9.49,
+      "toppings": [],
+      "aliases": [
+        "New York Sandwich",
+        "New York",
+        "number 74",
+        "#74"
+      ],
+      "customization_group_ids": [
+        "legacy-category-sandwiches-1-side-substitution"
+      ],
+      "active": true
+    },
+    "75": {
+      "id": 75,
+      "name": "Spaghetti Meatballs",
+      "type": "food",
+      "category": "Nona's Classic Pastas",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 10.99,
+      "toppings": [],
+      "aliases": [
+        "Spaghetti Meatballs",
+        "Spaghetti and Meatballs",
+        "Spaghetti with Meatballs",
+        "number 75",
+        "#75"
+      ],
+      "active": true
+    },
+    "76": {
+      "id": 76,
+      "name": "Spaghetti Meat Sauce",
+      "type": "food",
+      "category": "Nona's Classic Pastas",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 10.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "77": {
+      "id": 77,
+      "name": "Lasagna",
+      "type": "food",
+      "category": "Nona's Classic Pastas",
+      "description": "Romano cheese, ricotta, mozzarella, and meat sauce topped with tomato sauce",
+      "size": null,
+      "image_display_size": "off",
+      "price": 10.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "78": {
+      "id": 78,
+      "name": "Chicken Manicotti",
+      "type": "food",
+      "category": "Nona's Classic Pastas",
+      "description": "Shredded chicken, spinach, ricotta cheese and mozzarella topped with marinara or tomato cream sauce",
+      "size": null,
+      "image_display_size": "off",
+      "price": 10.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "79": {
+      "id": 79,
+      "name": "Chicken Pesto",
+      "type": "food",
+      "category": "Nona's Classic Pastas",
+      "description": "Penne pasta, pesto cream, mushrooms, tomatoes, red onions, and chicken",
+      "size": null,
+      "image_display_size": "off",
+      "price": 12.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "80": {
+      "id": 80,
+      "name": "Penne Carbonara",
+      "type": "food",
+      "category": "Nona's Classic Pastas",
+      "description": "Prosciutto, peas, red onions and penne pasta in creamy alfredo sauce",
+      "size": null,
+      "image_display_size": "off",
+      "price": 11.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "81": {
+      "id": 81,
+      "name": "Baked Ziti Siciliana",
+      "type": "food",
+      "category": "Nona's Classic Pastas",
+      "description": "Penne pasta, eggplant, tomato sauce, ricotta cheese, and melted mozzarella. Add Meat Sauce for $1",
+      "size": null,
+      "image_display_size": "off",
+      "price": 10.49,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "82": {
+      "id": 82,
+      "name": "Spaghetti Italian Sausage",
+      "type": "food",
+      "category": "Nona's Classic Pastas",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 10.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "83": {
+      "id": 83,
+      "name": "Spaghetti Marinara",
+      "type": "food",
+      "category": "Nona's Classic Pastas",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 8.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "84": {
+      "id": 84,
+      "name": "Linguine with Clam Sauce",
+      "type": "food",
+      "category": "Nona's Classic Pastas",
+      "description": "Red or white sauce",
+      "size": null,
+      "image_display_size": "off",
+      "price": 12.49,
+      "toppings": [],
+      "aliases": [
+        "Linguine with Clam Sauce",
+        "Linguine Clam Sauce",
+        "Lindreamy with Clam Sauce",
+        "number 84",
+        "#84"
+      ],
+      "active": true
+    },
+    "85": {
+      "id": 85,
+      "name": "Chicken Pomodoro",
+      "type": "food",
+      "category": "Nona's Classic Pastas",
+      "description": "Chicken breast, fresh garlic and basil, red pepper flakes, tomato, linguine all in a lemon butter wine sauce",
+      "size": null,
+      "image_display_size": "off",
+      "price": 12.19,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "86": {
+      "id": 86,
+      "name": "Chicken Alfredo",
+      "type": "food",
+      "category": "Nona's Classic Pastas",
+      "description": "Fettuccine pasta and chicken in a creamy alfredo sauce",
+      "size": null,
+      "image_display_size": "off",
+      "price": 11.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "87": {
+      "id": 87,
+      "name": "Cheese Ravioli",
+      "type": "food",
+      "category": "Nona's Classic Pastas",
+      "description": "Cheese-stuffed ravioli served on angel hair pasta with marinara or tomato cream sauce. Make Raviolis Fried for $1",
+      "size": null,
+      "image_display_size": "off",
+      "price": 9.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "88": {
+      "id": 88,
+      "name": "Cheese Tortellini",
+      "type": "food",
+      "category": "Nona's Classic Pastas",
+      "description": "Cheese-stuffed tortellini served with marinara or alfredo sauce",
+      "size": null,
+      "image_display_size": "off",
+      "price": 9.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "89": {
+      "id": 89,
+      "name": "Eggplant Parmigiana",
+      "type": "food",
+      "category": "Nona's Specialties",
+      "description": "Breaded eggplant and marinara sauce topped with melted mozzarella",
+      "size": null,
+      "image_display_size": "off",
+      "price": 12.1,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "90": {
+      "id": 90,
+      "name": "Chicken Parmigiana",
+      "type": "food",
+      "category": "Nona's Specialties",
+      "description": "Breaded chicken breast and marinara topped with melted mozzarella",
+      "size": null,
+      "image_display_size": "off",
+      "price": 13.49,
+      "toppings": [],
+      "aliases": [
+        "Chicken Parmigiana dinner",
+        "Chicken Parmigiana entree",
+        "number 90",
+        "#90"
+      ],
+      "active": true
+    },
+    "91": {
+      "id": 91,
+      "name": "Chicken Limone",
+      "type": "food",
+      "category": "Nona's Specialties",
+      "description": "Battered chicken breast, tomato and artichoke hearts topped with a lemon butter sauce",
+      "size": null,
+      "image_display_size": "off",
+      "price": 12.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "92": {
+      "id": 92,
+      "name": "Spicy Chicken Prosciutto",
+      "type": "food",
+      "category": "Nona's Specialties",
+      "description": "Chicken, prosciutto and spicy alfredo sauce topped with green onions",
+      "size": null,
+      "image_display_size": "off",
+      "price": 14.09,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "93": {
+      "id": 93,
+      "name": "Veal Marsala",
+      "type": "food",
+      "category": "Nona's Specialties",
+      "description": "Veal sautéed with red onions and mushrooms all topped off with a marsala wine sauce",
+      "size": null,
+      "image_display_size": "off",
+      "price": 15.09,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "94": {
+      "id": 94,
+      "name": "Chicken Marsala",
+      "type": "food",
+      "category": "Nona's Specialties",
+      "description": "Chicken breast sautéed with red onions and mushrooms topped with a marsala wine sauce",
+      "size": null,
+      "image_display_size": "off",
+      "price": 14.09,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "95": {
+      "id": 95,
+      "name": "Chicken Cacciatore",
+      "type": "food",
+      "category": "Nona's Specialties",
+      "description": "Chicken breast sautéed with mushrooms, onions, green olives and capers all topped with a white wine and tomato sauce",
+      "size": null,
+      "image_display_size": "off",
+      "price": 13.09,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "96": {
+      "id": 96,
+      "name": "Chicken Piccata",
+      "type": "food",
+      "category": "Nona's Specialties",
+      "description": "Chicken breast sautéed with mushrooms, artichoke hearts and capers in a lemon butter sauce on a bed of spinach",
+      "size": null,
+      "image_display_size": "off",
+      "price": 14.09,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "97": {
+      "id": 97,
+      "name": "Veal Parmigiana",
+      "type": "food",
+      "category": "Nona's Specialties",
+      "description": "Breaded veal and marinara sauce topped with melted mozzarella",
+      "size": null,
+      "image_display_size": "off",
+      "price": 14.99,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "98": {
+      "id": 98,
+      "name": "Veal Piccata",
+      "type": "food",
+      "category": "Nona's Specialties",
+      "description": "Veal sautéed with mushrooms, artichoke hearts and capers in lemon butter sauce all on a bed of spinach",
+      "size": null,
+      "image_display_size": "off",
+      "price": 15.09,
+      "toppings": [],
+      "aliases": null,
+      "active": true
+    },
+    "99": {
+      "id": 99,
+      "name": "14\" Cheese Pie",
+      "type": "food",
+      "category": "Nona’s Pizza",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 11.49,
+      "toppings": [],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-nona-s-pizza-1-extra-toppings"
+      ],
+      "active": true
+    }
+  },
+  "test_phrases": [
+    {
+      "phrase": "I want a chicken parmesan sandwich.",
+      "expected_action": "add",
+      "expected_item_id": 68,
+      "expected_item_name": "Chicken Parmigiana Sandwich",
+      "expected_quantity": 1,
+      "expected_add": [],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Give me an eggplant Parmesan sandwich.",
+      "expected_action": "add",
+      "expected_item_id": 69,
+      "expected_item_name": "Eggplant Parmigiana Sandwich",
+      "expected_quantity": 1,
+      "expected_add": [],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Chicken Avocado Sandwich",
+      "expected_action": "add",
+      "expected_item_id": 70,
+      "expected_item_name": "Pollo Avocado Sandwich",
+      "expected_quantity": 1,
+      "expected_add": [],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Add a Summary Sandwich",
+      "expected_action": "add",
+      "expected_item_id": 73,
+      "expected_item_name": "Submarine Sandwich",
+      "expected_quantity": 1,
+      "expected_add": [],
+      "expected_remove": []
+    },
+    {
+      "phrase": "I went garlic bread with cheese.",
+      "expected_action": "add",
+      "expected_item_id": 57,
+      "expected_item_name": "Garlic Bread with Cheese",
+      "expected_quantity": 1,
+      "expected_add": [],
+      "expected_remove": []
+    },
+    {
+      "phrase": "I want garlic break with cheese.",
+      "expected_action": "add",
+      "expected_item_id": 57,
+      "expected_item_name": "Garlic Bread with Cheese",
+      "expected_quantity": 1,
+      "expected_add": [],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Add an order of bruschetta.",
+      "expected_action": "add",
+      "expected_item_id": 60,
+      "expected_item_name": "Bruschetta",
+      "expected_quantity": 1,
+      "expected_add": [],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Add a soup and salad with ranch dressing.",
+      "expected_action": "add",
+      "expected_item_id": 67,
+      "expected_item_name": "Soup and Salad",
+      "expected_quantity": 1,
+      "expected_add": [
+        "Ranch Dressing"
+      ],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Add soup and salas with ranch dressing.",
+      "expected_action": "add",
+      "expected_item_id": 67,
+      "expected_item_name": "Soup and Salad",
+      "expected_quantity": 1,
+      "expected_add": [
+        "Ranch Dressing"
+      ],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Sould and salad with ranch dressing.",
+      "expected_action": "add",
+      "expected_item_id": 67,
+      "expected_item_name": "Soup and Salad",
+      "expected_quantity": 1,
+      "expected_add": [
+        "Ranch Dressing"
+      ],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Add fried zucchini with ketchup.",
+      "expected_action": "add",
+      "expected_item_id": 58,
+      "expected_item_name": "Fried Zucchini",
+      "expected_quantity": 1,
+      "expected_add": [
+        "Ketchup"
+      ],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Add fried zucchini with ranch dressing.",
+      "expected_action": "add",
+      "expected_item_id": 58,
+      "expected_item_name": "Fried Zucchini",
+      "expected_quantity": 1,
+      "expected_add": [
+        "Ranch Dressing"
+      ],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Add stuffed mushrooms with ketchup and ranch dressing.",
+      "expected_action": "add",
+      "expected_item_id": 59,
+      "expected_item_name": "Stuffed Mushrooms",
+      "expected_quantity": 1,
+      "expected_add": [
+        "Ketchup",
+        "Ranch Dressing"
+      ],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Add classic calamari with ketchup.",
+      "expected_action": "add",
+      "expected_item_id": 54,
+      "expected_item_name": "Classic Calamari",
+      "expected_quantity": 1,
+      "expected_add": [
+        "Ketchup"
+      ],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Add classic calamari with ranch dressing.",
+      "expected_action": "add",
+      "expected_item_id": 54,
+      "expected_item_name": "Classic Calamari",
+      "expected_quantity": 1,
+      "expected_add": [
+        "Ranch Dressing"
+      ],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Add soup and salad with ranch dressing and ketchup.",
+      "expected_action": "add",
+      "expected_item_id": 67,
+      "expected_item_name": "Soup and Salad",
+      "expected_quantity": 1,
+      "expected_add": [
+        "Ranch Dressing",
+        "Ketchup"
+      ],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Add a spaghetti and meatballs.",
+      "expected_action": "add",
+      "expected_item_id": 75,
+      "expected_item_name": "Spaghetti Meatballs",
+      "expected_quantity": 1,
+      "expected_add": [],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Add spaghetti meatballs.",
+      "expected_action": "add",
+      "expected_item_id": 75,
+      "expected_item_name": "Spaghetti Meatballs",
+      "expected_quantity": 1,
+      "expected_add": [],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Add a spaghetti with meat sauce.",
+      "expected_action": "add",
+      "expected_item_id": 76,
+      "expected_item_name": "Spaghetti Meat Sauce",
+      "expected_quantity": 1,
+      "expected_add": [],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Add spaghetti and meat sauce.",
+      "expected_action": "add",
+      "expected_item_id": 76,
+      "expected_item_name": "Spaghetti Meat Sauce",
+      "expected_quantity": 1,
+      "expected_add": [],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Add a lindreamy with clam sauce.",
+      "expected_action": "add",
+      "expected_item_id": 84,
+      "expected_item_name": "Linguine with Clam Sauce",
+      "expected_quantity": 1,
+      "expected_add": [],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Add a caprizy salad.",
+      "expected_action": "add",
+      "expected_item_id": 61,
+      "expected_item_name": "Caprese Salad",
+      "expected_quantity": 1,
+      "expected_add": [],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Add a caprizy salad with ranch dressing.",
+      "expected_action": "add",
+      "expected_item_id": 61,
+      "expected_item_name": "Caprese Salad",
+      "expected_quantity": 1,
+      "expected_add": [
+        "Ranch Dressing"
+      ],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Add a chicken Alfredo.",
+      "expected_action": "add",
+      "expected_item_id": 86,
+      "expected_item_name": "Chicken Alfredo",
+      "expected_quantity": 1,
+      "expected_add": [],
+      "expected_remove": []
+    },
+    {
+      "phrase": "I had a number 8",
+      "expected_action": "add",
+      "expected_item_id": 60,
+      "expected_item_name": "Bruschetta",
+      "expected_quantity": 1,
+      "expected_add": [],
+      "expected_remove": []
+    }
+  ]
+}

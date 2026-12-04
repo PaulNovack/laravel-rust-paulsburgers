@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+.cargo/config.local.toml
+target
+node_modules
+.vite
+.playwright-mcp
+public/build
+public/hot
+storage/app/models
+storage/logs

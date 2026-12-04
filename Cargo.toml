@@ -1,0 +1,32 @@
+[package]
+name = "burgerjoint"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+# Keep `app` as the library name when renaming the package.
+[lib]
+name = "app"
+
+[dependencies]
+hound = "3.5.1"
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp", "bmp", "gif", "avif"] }
+laravel-rust = { version = "0.1", features = ["database-mysql", "database-postgres", "redis", "sqs"] }
+mimalloc = "0.1"
+oxideav-avif = "0.0.18"
+piper-rs = "0.2.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["fs", "io-util", "macros", "rt-multi-thread"] }
+tracing = "0.1"
+uuid = { version = "1.29.3", features = ["v4"] }
+whisper-rs = "0.16.0"
+
+# Full debug info enables source-level stepping and local-variable inspection.
+[profile.dev]
+debug = 2
+
+[profile.dev.package."*"]
+debug = false

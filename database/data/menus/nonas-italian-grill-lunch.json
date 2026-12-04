@@ -1,0 +1,412 @@
+{
+    "tax_rate": 0.0825,
+    "restaurant_name": "Nona's Italian Grill",
+    "restaurant_slug": "nonas-italian-grill",
+    "menu_name": "Lunch Menu",
+    "menu_slug": "lunch-menu",
+    "toppings": ["Ketchup", "Ranch Dressing"],
+    "modifier_aliases": {
+        "Ketchup": ["ketchup"],
+        "Ranch Dressing": ["ranch", "ranch dressing"]
+    },
+    "item_customizations_enabled": true,
+    "category_customizations": {
+        "Salads": [
+            {
+                "name": "Salad dressing",
+                "max_selections": 1,
+                "options": [
+                    { "name": "Italian Dressing", "aliases": ["italian"], "price_delta_cents": 0 },
+                    { "name": "Caesar Dressing", "aliases": ["caesar"], "price_delta_cents": 0 },
+                    { "name": "Ranch Dressing", "aliases": ["ranch"], "price_delta_cents": 0 },
+                    { "name": "Balsamic Vinaigrette", "aliases": ["balsamic"], "price_delta_cents": 0 },
+                    { "name": "Honey Mustard", "aliases": ["honey mustard"], "price_delta_cents": 0 },
+                    { "name": "Blue Cheese", "aliases": ["bleu cheese"], "price_delta_cents": 0 }
+                ]
+            },
+            {
+                "name": "Add protein",
+                "max_selections": 1,
+                "options": [
+                    { "name": "Chicken", "price_delta_cents": 319 },
+                    { "name": "Shrimp", "price_delta_cents": 419 },
+                    { "name": "Salmon", "price_delta_cents": 599 }
+                ]
+            }
+        ],
+        "Sandwiches": [
+            {
+                "name": "Choose a side",
+                "required": true,
+                "min_selections": 1,
+                "max_selections": 1,
+                "options": [
+                    { "name": "Chips", "price_delta_cents": 0 },
+                    { "name": "Fries", "price_delta_cents": 0 },
+                    { "name": "Soup", "price_delta_cents": 0 },
+                    { "name": "Side Salad", "price_delta_cents": 0 }
+                ]
+            }
+        ],
+        "Pasta": [
+            {
+                "name": "Add a side salad",
+                "max_selections": 1,
+                "options": [
+                    { "name": "Side Caesar Salad", "aliases": ["side caesar"], "price_delta_cents": 100 },
+                    { "name": "Side House Salad", "aliases": ["side house"], "price_delta_cents": 100 }
+                ]
+            }
+        ]
+    },
+    "test_phrases": [
+        {
+            "phrase": "Add a house salad with ranch dressing.",
+            "expected_action": "add",
+            "expected_item_id": 143,
+            "expected_item_name": "House Salad",
+            "expected_quantity": 1,
+            "expected_add": ["Ranch Dressing"],
+            "expected_remove": []
+        },
+        {
+            "phrase": "Add a chicken parmigiana sandwich with fries.",
+            "expected_action": "add",
+            "expected_item_id": 149,
+            "expected_item_name": "Chicken Parmigiana Sandwich",
+            "expected_quantity": 1,
+            "expected_add": ["Fries"],
+            "expected_remove": []
+        },
+        {
+            "phrase": "Add bowl soup.",
+            "expected_action": "add",
+            "expected_item_id": 168,
+            "expected_item_name": "Soup",
+            "expected_quantity": 1,
+            "expected_add": [],
+            "expected_remove": []
+        }
+    ],
+    "items": {
+        "143": {
+            "id": 143,
+            "name": "House Salad",
+            "type": "food",
+            "category": "Salads",
+            "description": "Lettuce, tomato, black olives, red onion, cheese, and croutons.",
+            "price": 5.99
+        },
+        "144": {
+            "id": 144,
+            "name": "Caesar Salad",
+            "type": "food",
+            "category": "Salads",
+            "description": "Romaine lettuce with cheese and Caesar dressing.",
+            "price": 5.99
+        },
+        "145": {
+            "id": 145,
+            "name": "Nona's Salmon Salad",
+            "type": "food",
+            "category": "Salads",
+            "description": "Lettuce, tomato, cucumber, provolone, red onion, and salmon.",
+            "price": 10.99
+        },
+        "146": {
+            "id": 146,
+            "name": "Mediterranean Salad",
+            "type": "food",
+            "category": "Salads",
+            "description": "Mixed greens with Gorgonzola, walnuts, artichoke, and tomato.",
+            "price": 6.99
+        },
+        "147": {
+            "id": 147,
+            "name": "Antipasto Insalata",
+            "type": "food",
+            "category": "Salads",
+            "description": "Mixed greens with provolone, salami, ham, tomato, red onion, and egg.",
+            "price": 7.99
+        },
+        "148": {
+            "id": 148,
+            "name": "Caprese Salad",
+            "type": "food",
+            "category": "Salads",
+            "description": "Fresh mozzarella, basil, red onion, and balsamic reduction.",
+            "price": 6.99
+        },
+        "149": {
+            "id": 149,
+            "name": "Chicken Parmigiana Sandwich",
+            "type": "food",
+            "category": "Sandwiches",
+            "description": "Breaded chicken with marinara and melted mozzarella.",
+            "price": 8.49
+        },
+        "150": {
+            "id": 150,
+            "name": "Melting Meatball Sandwich",
+            "type": "food",
+            "category": "Sandwiches",
+            "description": "Sliced meatballs with marinara and melted mozzarella.",
+            "price": 7.49
+        },
+        "151": {
+            "id": 151,
+            "name": "Grilled Chicken Sandwich",
+            "type": "food",
+            "category": "Sandwiches",
+            "description": "Grilled chicken with lettuce, tomato, mustard, and mayonnaise.",
+            "price": 7.49
+        },
+        "152": {
+            "id": 152,
+            "name": "Fried Chicken Sandwich",
+            "type": "food",
+            "category": "Sandwiches",
+            "description": "Fried chicken with lettuce, tomato, mustard, and mayonnaise.",
+            "price": 8.49
+        },
+        "153": {
+            "id": 153,
+            "name": "Eggplant Parmigiana Sandwich",
+            "type": "food",
+            "category": "Sandwiches",
+            "description": "Breaded eggplant with marinara and melted mozzarella.",
+            "price": 7.49
+        },
+        "154": {
+            "id": 154,
+            "name": "Submarine Sandwich",
+            "type": "food",
+            "category": "Sandwiches",
+            "description": "Salami, ham, pepperoni, provolone, lettuce, tomato, and Italian dressing on the side.",
+            "price": 7.49
+        },
+        "155": {
+            "id": 155,
+            "name": "Pollo Avocado Sandwich",
+            "type": "food",
+            "category": "Sandwiches",
+            "description": "Grilled chicken with avocado, onion, bell pepper, and melted mozzarella.",
+            "price": 8.99
+        },
+        "156": {
+            "id": 156,
+            "name": "New York Sandwich",
+            "type": "food",
+            "category": "Sandwiches",
+            "description": "Italian sausage with marinara, onion, bell pepper, and melted mozzarella.",
+            "price": 8.49
+        },
+        "157": {
+            "id": 157,
+            "name": "Veal Cutlet Sandwich",
+            "type": "food",
+            "category": "Sandwiches",
+            "description": "Fried veal with marinara, onion, bell pepper, and melted mozzarella.",
+            "price": 8.99
+        },
+        "158": {
+            "id": 158,
+            "name": "Spaghetti Meatballs",
+            "type": "food",
+            "category": "Pasta",
+            "price": 7.5
+        },
+        "159": {
+            "id": 159,
+            "name": "Spaghetti Italian Sausage",
+            "type": "food",
+            "category": "Pasta",
+            "price": 7.5
+        },
+        "160": {
+            "id": 160,
+            "name": "Spaghetti Marinara",
+            "type": "food",
+            "category": "Pasta",
+            "price": 6.5
+        },
+        "161": {
+            "id": 161,
+            "name": "Spaghetti Meat Sauce",
+            "type": "food",
+            "category": "Pasta",
+            "price": 7.5
+        },
+        "162": {
+            "id": 162,
+            "name": "Spaghetti Meat Sauce & Mushrooms",
+            "type": "food",
+            "category": "Pasta",
+            "price": 8.0
+        },
+        "163": {
+            "id": 163,
+            "name": "Fettuccine Alfredo",
+            "type": "food",
+            "category": "Pasta",
+            "description": "Fettuccine with Alfredo sauce. Price estimated from the other lunch pasta prices.",
+            "price": 7.99
+        },
+        "164": {
+            "id": 164,
+            "name": "Linguine with Clam Sauce",
+            "type": "food",
+            "category": "Pasta",
+            "description": "Choose red or white sauce.",
+            "price": 8.99
+        },
+        "165": {
+            "id": 165,
+            "name": "Cheese Tortellini",
+            "type": "food",
+            "category": "Pasta",
+            "description": "Cheese tortellini with marinara or Alfredo sauce.",
+            "price": 7.99
+        },
+        "166": {
+            "id": 166,
+            "name": "Cheese Ravioli",
+            "type": "food",
+            "category": "Pasta",
+            "description": "Cheese ravioli over angel hair, with marinara, tomato cream, or Alfredo sauce.",
+            "price": 7.99
+        },
+        "167": {
+            "id": 167,
+            "name": "Soup",
+            "type": "food",
+            "category": "Soups",
+            "description": "Soup of the day.",
+            "size": "Cup",
+            "price": 3.0
+        },
+        "168": {
+            "id": 168,
+            "name": "Soup",
+            "type": "food",
+            "category": "Soups",
+            "description": "Soup of the day.",
+            "size": "Bowl",
+            "price": 5.5
+        },
+        "169": {
+            "id": 169,
+            "name": "Monday Special Lasagna",
+            "type": "food",
+            "category": "Daily Lunch Specials",
+            "description": "Lasagna.",
+            "price": 6.99
+        },
+        "170": {
+            "id": 170,
+            "name": "Monday Special: Nona's Chicken",
+            "type": "food",
+            "category": "Daily Lunch Specials",
+            "price": 6.99
+        },
+        "171": {
+            "id": 171,
+            "name": "Tuesday Special: Chicken Manicotti",
+            "type": "food",
+            "category": "Daily Lunch Specials",
+            "description": "Chicken manicotti with marinara or tomato cream sauce.",
+            "price": 6.99,
+            "customization_groups": [
+                {
+                    "name": "Choose a sauce",
+                    "max_selections": 1,
+                    "options": [
+                        { "name": "Marinara", "price_delta_cents": 0 },
+                        { "name": "Tomato Cream", "price_delta_cents": 0 }
+                    ]
+                }
+            ]
+        },
+        "172": {
+            "id": 172,
+            "name": "Tuesday Special: Fettuccine Alfredo",
+            "type": "food",
+            "category": "Daily Lunch Specials",
+            "description": "Add chicken for $1.25.",
+            "price": 6.99,
+            "customization_groups": [
+                {
+                    "name": "Add chicken",
+                    "max_selections": 1,
+                    "options": [{ "name": "Chicken", "price_delta_cents": 125 }]
+                }
+            ]
+        },
+        "173": {
+            "id": 173,
+            "name": "Wednesday Special: Bake Ziti",
+            "type": "food",
+            "category": "Daily Lunch Specials",
+            "description": "Add meat sauce for $1.00.",
+            "price": 6.99,
+            "customization_groups": [
+                {
+                    "name": "Add meat sauce",
+                    "max_selections": 1,
+                    "options": [{ "name": "Meat Sauce", "price_delta_cents": 100 }]
+                }
+            ]
+        },
+        "174": {
+            "id": 174,
+            "name": "Wednesday Special: Chicken Pomodoro",
+            "type": "food",
+            "category": "Daily Lunch Specials",
+            "price": 6.99
+        },
+        "175": {
+            "id": 175,
+            "name": "Thursday Special: Ziti Alla Panna",
+            "type": "food",
+            "category": "Daily Lunch Specials",
+            "description": "Add chicken for $1.25.",
+            "price": 6.99,
+            "customization_groups": [
+                {
+                    "name": "Add chicken",
+                    "max_selections": 1,
+                    "options": [{ "name": "Chicken", "price_delta_cents": 125 }]
+                }
+            ]
+        },
+        "176": {
+            "id": 176,
+            "name": "Thursday Special: Chicken Frances",
+            "type": "food",
+            "category": "Daily Lunch Specials",
+            "price": 6.99
+        },
+        "177": {
+            "id": 177,
+            "name": "Friday Special: Chicken Parmigiana",
+            "type": "food",
+            "category": "Daily Lunch Specials",
+            "price": 6.99
+        },
+        "178": {
+            "id": 178,
+            "name": "Friday Special: Penne Primavera",
+            "type": "food",
+            "category": "Daily Lunch Specials",
+            "description": "Add chicken for $1.25.",
+            "price": 6.99,
+            "customization_groups": [
+                {
+                    "name": "Add chicken",
+                    "max_selections": 1,
+                    "options": [{ "name": "Chicken", "price_delta_cents": 125 }]
+                }
+            ]
+        }
+    }
+}

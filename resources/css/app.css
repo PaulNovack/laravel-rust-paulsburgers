@@ -1,0 +1,67 @@
+@import 'tailwindcss';
+
+@source '../js';
+
+@source not '../../src';
+@source not '../../storage';
+@source not '../../target';
+
+@theme {
+    --font-sans:
+        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+}
+
+.bj-menu-theme {
+    background-color: var(--menu-background);
+}
+
+.bj-theme-surface {
+    background-color: var(--menu-surface);
+}
+
+.bj-theme-primary {
+    background-color: var(--menu-primary);
+    color: #fff;
+}
+
+.bj-theme-accent {
+    background-color: var(--menu-accent);
+    color: var(--menu-primary);
+}
+
+.bj-theme-primary-text {
+    color: var(--menu-primary);
+}
+
+.bj-theme-border {
+    border-color: color-mix(in srgb, var(--menu-primary) 24%, white);
+}
+
+.bj-theme-divider {
+    border-color: color-mix(in srgb, var(--menu-primary) 16%, transparent);
+}
+
+@media (max-height: 800px) {
+    .bj-menu-theme[data-display-mode='menu'] .bj-menu-item-details {
+        display: none;
+    }
+
+    .bj-menu-theme[data-display-mode='menu'] .bj-menu-item-name {
+        font-size: 0.75rem;
+        line-height: 1rem;
+    }
+
+    .bj-menu-theme[data-display-mode='menu'] .bj-menu-item-label {
+        min-height: 1.5rem;
+    }
+
+    .bj-menu-theme[data-display-mode='menu'] aside {
+        padding: 0.5rem;
+    }
+
+    .bj-menu-theme[data-display-mode='menu'] .bj-menu-category {
+        margin-bottom: 0;
+    }
+}

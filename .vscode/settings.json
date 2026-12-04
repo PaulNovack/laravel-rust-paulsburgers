@@ -1,0 +1,5 @@
+{
+    "terminal.integrated.env.linux": {
+        "PATH": "${env:HOME}/.laravel/bin:${env:PATH}"
+    }
+}

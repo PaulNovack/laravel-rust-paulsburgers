@@ -1,0 +1,14 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug burgerjoint",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/target/debug/burgerjoint",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "Build burgerjoint (debug)"
+        }
+    ]
+}

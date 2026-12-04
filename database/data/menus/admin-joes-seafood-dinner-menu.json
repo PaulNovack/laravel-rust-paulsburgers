@@ -1,0 +1,1692 @@
+{
+  "tax_rate": 0.08,
+  "restaurant_name": "Joe Lee's Seafood Kitchen",
+  "restaurant_slug": "joes-seafood",
+  "menu_name": "Full Menu",
+  "menu_slug": "dinner-menu",
+  "toppings": [
+    "American Cheese",
+    "Bacon",
+    "2 Beef Patties",
+    "Extra Mayo",
+    "Extra Mustard",
+    "Extra Onion",
+    "Extra Patty",
+    "Extra Pickles",
+    "Extra Tomato",
+    "Extra Lettuce",
+    "Grilled Jalapeños",
+    "Grilled Mushrooms",
+    "Grilled Onions",
+    "Ketchup",
+    "Lettuce",
+    "Mayo",
+    "Mustard",
+    "Onion",
+    "Pickles",
+    "Raw Onions",
+    "Sliced Jalapeños",
+    "Swiss Cheese",
+    "Tomato"
+  ],
+  "modifier_aliases": {
+    "Grilled Jalapeños": [
+      "grilled jalapenos",
+      "grilled jalapeno"
+    ],
+    "Mayo": [
+      "mayonnaise"
+    ],
+    "Extra Mayo": [
+      "extra mayonnaise"
+    ],
+    "Sliced Jalapeños": [
+      "sliced jalapenos",
+      "sliced jalapeno"
+    ],
+    "American Cheese": [
+      "american"
+    ],
+    "Swiss Cheese": [
+      "swiss"
+    ]
+  },
+  "speech_replacements": [],
+  "speech_phrase_replacements": [],
+  "item_customizations_enabled": true,
+  "customization_groups": {
+    "group-1796320433639": {
+      "name": "Salad Dressing",
+      "required": true,
+      "min_selections": 1,
+      "max_selections": 1,
+      "options": [
+        {
+          "name": "Ranch",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Blue Cheese",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Thousand Island",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Italian",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Caeser",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "None",
+          "aliases": [
+            "No Dressing"
+          ],
+          "price_delta_cents": 0
+        }
+      ]
+    },
+    "group-1796322686736": {
+      "name": "Starter Dips",
+      "required": true,
+      "min_selections": 0,
+      "max_selections": 1,
+      "options": [
+        {
+          "name": "Ranch",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Ketchup",
+          "aliases": [
+            "catch up"
+          ],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Mayonaise",
+          "aliases": [
+            "Mayo"
+          ],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "None",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Marinara",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Blue Cheese",
+          "aliases": [],
+          "price_delta_cents": 0
+        }
+      ]
+    },
+    "group-1796324369644": {
+      "name": "With Fries",
+      "required": true,
+      "min_selections": 0,
+      "max_selections": 1,
+      "options": [
+        {
+          "name": "Ketchup",
+          "aliases": [
+            "catch up"
+          ],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Mayonaise",
+          "aliases": [
+            "Mayo"
+          ],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Ranch dressing",
+          "aliases": [
+            "Ranch"
+          ],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Mustard",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "None",
+          "aliases": [],
+          "price_delta_cents": 0
+        }
+      ]
+    },
+    "group-1796325437250": {
+      "name": "Kid Sauces",
+      "required": true,
+      "min_selections": 1,
+      "max_selections": 1,
+      "options": [
+        {
+          "name": "Ketchup",
+          "aliases": [
+            "catch up"
+          ],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Cocktail Sauce",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Ranch Dressing",
+          "aliases": [
+            "Ranch"
+          ],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "None",
+          "aliases": [],
+          "price_delta_cents": 0
+        }
+      ]
+    },
+    "legacy-category-grilled-dinners-1-add-etouffee": {
+      "name": "Add Etouffee",
+      "required": true,
+      "min_selections": 0,
+      "max_selections": 1,
+      "options": [
+        {
+          "name": "Etouffee",
+          "aliases": [
+            "ettoufee",
+            "etouffee sauce"
+          ],
+          "price_delta_cents": 699
+        },
+        {
+          "name": "None",
+          "aliases": [],
+          "price_delta_cents": 0
+        }
+      ]
+    },
+    "legacy-item-196-1-choose-one": {
+      "name": "Choose one",
+      "required": true,
+      "min_selections": 1,
+      "max_selections": 1,
+      "options": [
+        {
+          "name": "Stuffed shrimp",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Stuffed crab",
+          "aliases": [],
+          "price_delta_cents": 0
+        }
+      ]
+    },
+    "legacy-item-199-1-choose-two-different-items": {
+      "name": "Choose two different items",
+      "required": true,
+      "min_selections": 2,
+      "max_selections": 2,
+      "options": [
+        {
+          "name": "Popcorn shrimp (1/4 lb)",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Catfish fillet",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Oysters (3-5)",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Flounder fillet",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Crawfish tails (1/4 lb)",
+          "aliases": [],
+          "price_delta_cents": 100
+        },
+        {
+          "name": "Stuffed shrimp (2)",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Stuffed crab (2)",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Butterfly shrimp (5)",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Chicken strips (4)",
+          "aliases": [],
+          "price_delta_cents": 0
+        }
+      ]
+    },
+    "legacy-item-200-1-choose-three-different-items": {
+      "name": "Choose three different items",
+      "required": true,
+      "min_selections": 3,
+      "max_selections": 3,
+      "options": [
+        {
+          "name": "Popcorn shrimp (1/4 lb)",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Catfish fillet",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Oysters (3-5)",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Flounder fillet",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Crawfish tails (1/4 lb)",
+          "aliases": [],
+          "price_delta_cents": 100
+        },
+        {
+          "name": "Stuffed shrimp (2)",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Stuffed crab (2)",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Butterfly shrimp (5)",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Chicken strips (4)",
+          "aliases": [],
+          "price_delta_cents": 0
+        }
+      ]
+    },
+    "legacy-item-222-1-choose-your-filling": {
+      "name": "Choose your filling",
+      "required": true,
+      "min_selections": 1,
+      "max_selections": 1,
+      "options": [
+        {
+          "name": "Shrimp",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Catfish",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Crawfish",
+          "aliases": [],
+          "price_delta_cents": 100
+        },
+        {
+          "name": "Oysters",
+          "aliases": [],
+          "price_delta_cents": 100
+        }
+      ]
+    },
+    "legacy-item-240-1-choose-two-different-items": {
+      "name": "Choose two different items",
+      "required": true,
+      "min_selections": 2,
+      "max_selections": 2,
+      "options": [
+        {
+          "name": "Popcorn shrimp (1/4 lb)",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Catfish fillet",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Oysters (3-5)",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Flounder fillet",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Crawfish tails (1/4 lb)",
+          "aliases": [],
+          "price_delta_cents": 100
+        },
+        {
+          "name": "Stuffed shrimp (2)",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Stuffed crab (2)",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Butterfly shrimp (5)",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Chicken strips (4)",
+          "aliases": [],
+          "price_delta_cents": 0
+        }
+      ]
+    },
+    "legacy-item-245-1-preparations-addition": {
+      "name": "Preparations Addition",
+      "required": true,
+      "min_selections": 0,
+      "max_selections": 12,
+      "options": [
+        {
+          "name": "Mustard",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Ketchup",
+          "aliases": [
+            "catch up"
+          ],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Bacon",
+          "aliases": [],
+          "price_delta_cents": 239
+        },
+        {
+          "name": "Grilled Onions",
+          "aliases": [],
+          "price_delta_cents": 150
+        },
+        {
+          "name": "Grilled Mushrooms",
+          "aliases": [],
+          "price_delta_cents": 150
+        },
+        {
+          "name": "American Cheese",
+          "aliases": [],
+          "price_delta_cents": 119
+        },
+        {
+          "name": "Swiss Cheese",
+          "aliases": [],
+          "price_delta_cents": 119
+        },
+        {
+          "name": "Sliced Jalapeños",
+          "aliases": [
+            "sliced jalapenos",
+            "sliced jalapeno"
+          ],
+          "price_delta_cents": 150
+        },
+        {
+          "name": "Grilled Jalapeños",
+          "aliases": [
+            "grilled jalapenos",
+            "grilled jalapeno"
+          ],
+          "price_delta_cents": 150
+        },
+        {
+          "name": "Raw Onions",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Pickles",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Mayo",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Ranch Dressing",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Tomatoe",
+          "aliases": [],
+          "price_delta_cents": 0
+        },
+        {
+          "name": "Meat Patty",
+          "aliases": [],
+          "price_delta_cents": 270
+        },
+        {
+          "name": "None",
+          "aliases": [],
+          "price_delta_cents": 0
+        }
+      ]
+    }
+  },
+  "display_settings": {
+    "order_display_id": 1,
+    "displays": [
+      {
+        "id": 1,
+        "show_order": true,
+        "mode": "menu",
+        "categories": [],
+        "item_ids": [
+          179,
+          180,
+          181,
+          182,
+          183,
+          208,
+          209,
+          210,
+          211,
+          216,
+          217,
+          223,
+          224,
+          225,
+          226,
+          227,
+          228,
+          229,
+          230,
+          231,
+          232,
+          233,
+          245,
+          246,
+          247,
+          248
+        ],
+        "category_order": [
+          "Starters",
+          "Side Orders",
+          "Salads",
+          "Burgers & Sandwiches",
+          "Combination Dinners",
+          "Blue Plate Specials",
+          "Crawfish Etouffee",
+          "Fried Dinners",
+          "Grilled Dinners",
+          "Kids Menu",
+          "Po'Boys",
+          "Dessert",
+          "Seafood Entrees",
+          "Seafood Gumbo",
+          "Weekday Specials"
+        ]
+      },
+      {
+        "id": 2,
+        "show_order": true,
+        "mode": "menu",
+        "categories": [],
+        "item_ids": [
+          184,
+          185,
+          199,
+          200,
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          212,
+          213,
+          234,
+          235,
+          236,
+          237,
+          238,
+          239,
+          240,
+          241,
+          242,
+          243,
+          244
+        ],
+        "category_order": []
+      },
+      {
+        "id": 3,
+        "show_order": true,
+        "mode": "menu",
+        "categories": [],
+        "item_ids": [
+          186,
+          187,
+          188,
+          189,
+          190,
+          191,
+          192,
+          193,
+          194,
+          195,
+          196,
+          198,
+          214,
+          215,
+          218,
+          219,
+          220,
+          221,
+          222
+        ],
+        "category_order": []
+      }
+    ]
+  },
+  "menu_settings": {
+    "active": true,
+    "primary_color": "#C2410C",
+    "accent_color": "#FFEDD5",
+    "background_color": "#FAFAFA",
+    "surface_color": "#FFFFFF",
+    "layout": "classic",
+    "item_columns": 3
+  },
+  "items": {
+    "179": {
+      "id": 179,
+      "name": "Boudain Balls",
+      "type": "food",
+      "category": "Starters",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 8.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796322686736"
+      ],
+      "active": true
+    },
+    "180": {
+      "id": 180,
+      "name": "Stuffed Jalapenos",
+      "type": "food",
+      "category": "Starters",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 8.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796322686736"
+      ],
+      "active": true
+    },
+    "181": {
+      "id": 181,
+      "name": "Boudain Rollups",
+      "type": "food",
+      "category": "Starters",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 8.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796322686736"
+      ],
+      "active": true
+    },
+    "182": {
+      "id": 182,
+      "name": "Fried Pickles",
+      "type": "food",
+      "category": "Starters",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 7.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796322686736"
+      ],
+      "active": true
+    },
+    "183": {
+      "id": 183,
+      "name": "Fried Cracklins",
+      "type": "food",
+      "category": "Starters",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 4.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796322686736"
+      ],
+      "active": true
+    },
+    "184": {
+      "id": 184,
+      "name": "Fried Seafood Platter",
+      "type": "food",
+      "category": "Seafood Entrees",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 22.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "185": {
+      "id": 185,
+      "name": "Blackened Redfish Shrimp",
+      "type": "food",
+      "category": "Seafood Entrees",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 22.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "186": {
+      "id": 186,
+      "name": "9 Butterfly Shrimp Dinner",
+      "type": "food",
+      "category": "Fried Dinners",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 17.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "187": {
+      "id": 187,
+      "name": "12 Butterfly Shrimp Dinner",
+      "type": "food",
+      "category": "Fried Dinners",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 19.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "188": {
+      "id": 188,
+      "name": "Regular Fried Popcorn Shrimp Dinner",
+      "type": "food",
+      "category": "Fried Dinners",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 13.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "189": {
+      "id": 189,
+      "name": "Large Fried Popcorn Shrimp Dinner",
+      "type": "food",
+      "category": "Fried Dinners",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 15.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "190": {
+      "id": 190,
+      "name": "Regular Catfish Fillets Dinner",
+      "type": "food",
+      "category": "Fried Dinners",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 14.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "191": {
+      "id": 191,
+      "name": "Large Catfish Fillets Dinner",
+      "type": "food",
+      "category": "Fried Dinners",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 16.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "192": {
+      "id": 192,
+      "name": "Fried Oyster Dinner",
+      "type": "food",
+      "category": "Fried Dinners",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 19.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "193": {
+      "id": 193,
+      "name": "Regular Flounder Fillets Dinner",
+      "type": "food",
+      "category": "Fried Dinners",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 14.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "194": {
+      "id": 194,
+      "name": "Large Flounder Fillets Dinner",
+      "type": "food",
+      "category": "Fried Dinners",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 15.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "195": {
+      "id": 195,
+      "name": "Fried Crawfish Tails Dinner",
+      "type": "food",
+      "category": "Fried Dinners",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 22.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "196": {
+      "id": 196,
+      "name": "Stuffed Shrimp or Stuffed Crab Dinner",
+      "type": "food",
+      "category": "Fried Dinners",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 15.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-item-196-1-choose-one"
+      ],
+      "active": true
+    },
+    "198": {
+      "id": 198,
+      "name": "Chicken Strips Dinner",
+      "type": "food",
+      "category": "Fried Dinners",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 12.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "199": {
+      "id": 199,
+      "name": "Combination Dinner",
+      "type": "food",
+      "category": "Combination Dinners",
+      "description": "Choose two different items. Served with French fries, shrimp slaw, and bread.",
+      "size": null,
+      "image_display_size": "off",
+      "price": 19.99,
+      "toppings": [
+        "French Fries",
+        "Shrimp Slaw",
+        "Bread"
+      ],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-item-199-1-choose-two-different-items"
+      ],
+      "active": true
+    },
+    "200": {
+      "id": 200,
+      "name": "Kemah Combo Dinner",
+      "type": "food",
+      "category": "Combination Dinners",
+      "description": "Choose three different items. Served with French fries, shrimp slaw, and bread.",
+      "size": null,
+      "image_display_size": "off",
+      "price": 21.99,
+      "toppings": [
+        "French Fries",
+        "Shrimp Slaw",
+        "Bread"
+      ],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-item-200-1-choose-three-different-items"
+      ],
+      "active": true
+    },
+    "201": {
+      "id": 201,
+      "name": "Grilled Shrimp (Lightly Seasoned)",
+      "type": "food",
+      "category": "Grilled Dinners",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 18.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-grilled-dinners-1-add-etouffee"
+      ],
+      "active": true
+    },
+    "202": {
+      "id": 202,
+      "name": "Peppered Shrimp",
+      "type": "food",
+      "category": "Grilled Dinners",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 18.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-grilled-dinners-1-add-etouffee"
+      ],
+      "active": true
+    },
+    "203": {
+      "id": 203,
+      "name": "Blackened Shrimp",
+      "type": "food",
+      "category": "Grilled Dinners",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 18.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-grilled-dinners-1-add-etouffee"
+      ],
+      "active": true
+    },
+    "204": {
+      "id": 204,
+      "name": "Grilled Catfish",
+      "type": "food",
+      "category": "Grilled Dinners",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 16.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-grilled-dinners-1-add-etouffee"
+      ],
+      "active": true
+    },
+    "205": {
+      "id": 205,
+      "name": "Blackened Catfish",
+      "type": "food",
+      "category": "Grilled Dinners",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 16.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-category-grilled-dinners-1-add-etouffee"
+      ],
+      "active": true
+    },
+    "206": {
+      "id": 206,
+      "name": "1/2 lb Cold Boiled Shrimp",
+      "type": "food",
+      "category": "Seafood Entrees",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 16.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "207": {
+      "id": 207,
+      "name": "Fish Tacos Dinner",
+      "type": "food",
+      "category": "Seafood Entrees",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 15.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "208": {
+      "id": 208,
+      "name": "Fried Popcorn Shrimp Salad",
+      "type": "food",
+      "category": "Salads",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 12.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796320433639"
+      ],
+      "active": true
+    },
+    "209": {
+      "id": 209,
+      "name": "Cold and Creamy Shrimp Salad",
+      "type": "food",
+      "category": "Salads",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 13.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796320433639"
+      ],
+      "active": true
+    },
+    "210": {
+      "id": 210,
+      "name": "Grilled Chicken Salad",
+      "type": "food",
+      "category": "Salads",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 10.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796320433639"
+      ],
+      "active": true
+    },
+    "211": {
+      "id": 211,
+      "name": "Small Dinner Salad",
+      "type": "food",
+      "category": "Salads",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 5.75,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796320433639"
+      ],
+      "active": true
+    },
+    "212": {
+      "id": 212,
+      "name": "Seafood Gumbo (Cup)",
+      "type": "food",
+      "category": "Seafood Gumbo",
+      "description": null,
+      "size": "cup",
+      "image_display_size": "off",
+      "price": 9.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "213": {
+      "id": 213,
+      "name": "Seafood Gumbo (Bowl)",
+      "type": "food",
+      "category": "Seafood Gumbo",
+      "description": null,
+      "size": "bowl",
+      "image_display_size": "off",
+      "price": 10.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "214": {
+      "id": 214,
+      "name": "Crawfish Etouffee (Cup)",
+      "type": "food",
+      "category": "Crawfish Etouffee",
+      "description": null,
+      "size": "cup",
+      "image_display_size": "off",
+      "price": 11.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "215": {
+      "id": 215,
+      "name": "Crawfish Etouffee (Bowl)",
+      "type": "food",
+      "category": "Crawfish Etouffee",
+      "description": null,
+      "size": "bowl",
+      "image_display_size": "off",
+      "price": 13.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "216": {
+      "id": 216,
+      "name": "Famous Fish Sandwich",
+      "type": "food",
+      "category": "Burgers & Sandwiches",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 10.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-item-245-1-preparations-addition"
+      ],
+      "active": true
+    },
+    "217": {
+      "id": 217,
+      "name": "Grilled Chicken Sandwich",
+      "type": "food",
+      "category": "Burgers & Sandwiches",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 10.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-item-245-1-preparations-addition"
+      ],
+      "active": true
+    },
+    "218": {
+      "id": 218,
+      "name": "Shrimp Poboy",
+      "type": "food",
+      "category": "Po'Boys",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 10.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "219": {
+      "id": 219,
+      "name": "Crawfish Poboy",
+      "type": "food",
+      "category": "Po'Boys",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 14.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "220": {
+      "id": 220,
+      "name": "Oyster Poboy",
+      "type": "food",
+      "category": "Po'Boys",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 12.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "221": {
+      "id": 221,
+      "name": "Catfish Poboy",
+      "type": "food",
+      "category": "Po'Boys",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 9.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "222": {
+      "id": 222,
+      "name": "Combo Poboy",
+      "type": "food",
+      "category": "Po'Boys",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 11.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-item-222-1-choose-your-filling"
+      ],
+      "active": true
+    },
+    "223": {
+      "id": 223,
+      "name": "French Fries",
+      "type": "food",
+      "category": "Side Orders",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 3.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796324369644"
+      ],
+      "active": true
+    },
+    "224": {
+      "id": 224,
+      "name": "New Potatoes",
+      "type": "food",
+      "category": "Side Orders",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 3.49,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "225": {
+      "id": 225,
+      "name": "Corn on the Cob",
+      "type": "food",
+      "category": "Side Orders",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 2.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "226": {
+      "id": 226,
+      "name": "Large Shrimp Slaw",
+      "type": "food",
+      "category": "Side Orders",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 5.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "227": {
+      "id": 227,
+      "name": "Small Shrimp Slaw",
+      "type": "food",
+      "category": "Side Orders",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 2.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "228": {
+      "id": 228,
+      "name": "Hush Puppies",
+      "type": "food",
+      "category": "Side Orders",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 3.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796324369644"
+      ],
+      "active": true
+    },
+    "229": {
+      "id": 229,
+      "name": "Fried Corn Cob",
+      "type": "food",
+      "category": "Side Orders",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 3.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "230": {
+      "id": 230,
+      "name": "Dinner Salad",
+      "type": "food",
+      "category": "Salads",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 4.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796320433639"
+      ],
+      "active": true
+    },
+    "231": {
+      "id": 231,
+      "name": "Cajun Rice",
+      "type": "food",
+      "category": "Side Orders",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 2.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "232": {
+      "id": 232,
+      "name": "12 Rolls (To Go Only)",
+      "type": "food",
+      "category": "Side Orders",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 5.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "233": {
+      "id": 233,
+      "name": "Green Beans",
+      "type": "food",
+      "category": "Side Orders",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 2.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "234": {
+      "id": 234,
+      "name": "Ice Box Pie",
+      "type": "food",
+      "category": "Dessert",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 4.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "235": {
+      "id": 235,
+      "name": "Kids Popcorn Shrimp",
+      "type": "food",
+      "category": "Kids Menu",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 9.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "236": {
+      "id": 236,
+      "name": "Kids Catfish Strips",
+      "type": "food",
+      "category": "Kids Menu",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 9.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "237": {
+      "id": 237,
+      "name": "Kids Chicken Strips",
+      "type": "food",
+      "category": "Kids Menu",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 9.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "238": {
+      "id": 238,
+      "name": "Monday Regular Catfish Dinner",
+      "type": "food",
+      "category": "Weekday Specials",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 11.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "239": {
+      "id": 239,
+      "name": "Tuesday Butterfly Shrimp Dinner",
+      "type": "food",
+      "category": "Weekday Specials",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 12.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "240": {
+      "id": 240,
+      "name": "Wednesday Combination Dinner",
+      "type": "food",
+      "category": "Weekday Specials",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 14.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-item-240-1-choose-two-different-items"
+      ],
+      "active": true
+    },
+    "241": {
+      "id": 241,
+      "name": "Thursday Regular Popcorn Shrimp Dinner",
+      "type": "food",
+      "category": "Weekday Specials",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 11.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "242": {
+      "id": 242,
+      "name": "Friday Stuffed Shrimp Dinner",
+      "type": "food",
+      "category": "Weekday Specials",
+      "description": null,
+      "size": null,
+      "image_display_size": "off",
+      "price": 13.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "243": {
+      "id": 243,
+      "name": "Lunch Blue Plate Special",
+      "type": "food",
+      "category": "Blue Plate Specials",
+      "description": "Monday-Friday, 11:00 am-4:00 pm. Choose one entree and two sides.",
+      "size": null,
+      "image_display_size": "off",
+      "price": 10.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "244": {
+      "id": 244,
+      "name": "Dinner Blue Plate Special",
+      "type": "food",
+      "category": "Blue Plate Specials",
+      "description": "Monday-Thursday, 4:00 pm-9:00 pm. Choose one entree and two sides.",
+      "size": null,
+      "image_display_size": "off",
+      "price": 11.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "245": {
+      "id": 245,
+      "name": "S.S.B.G. Super Burger",
+      "type": "burger",
+      "category": "Burgers & Sandwiches",
+      "description": "Double meat, American and Swiss cheese, grilled onions, grilled jalapeños, grilled mushrooms, mayonnaise, lettuce, and tomato.",
+      "size": null,
+      "image_display_size": "off",
+      "price": 14.39,
+      "toppings": [
+        "2 Beef Patties",
+        "American Cheese",
+        "Swiss Cheese",
+        "Grilled Onions",
+        "Grilled Jalapeños",
+        "Grilled Mushrooms",
+        "Mayo",
+        "Lettuce",
+        "Tomato"
+      ],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-item-245-1-preparations-addition"
+      ],
+      "active": true
+    },
+    "246": {
+      "id": 246,
+      "name": "Hamburger",
+      "type": "burger",
+      "category": "Burgers & Sandwiches",
+      "description": "Mayonnaise, mustard, lettuce, tomato, pickles, and onions.",
+      "size": null,
+      "image_display_size": "off",
+      "price": 9.59,
+      "toppings": [
+        "Mayo",
+        "Mustard",
+        "Lettuce",
+        "Tomato",
+        "Pickles",
+        "Onion"
+      ],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-item-245-1-preparations-addition"
+      ],
+      "active": true
+    },
+    "247": {
+      "id": 247,
+      "name": "Cheeseburger on Hamburger Bun",
+      "type": "burger",
+      "category": "Burgers & Sandwiches",
+      "description": "American cheese, mayonnaise, mustard, lettuce, tomato, pickles, and onions.",
+      "size": null,
+      "image_filename": "e7e3c49b-affa-4d39-825e-eab60f9deb84.webp",
+      "image_display_size": "off",
+      "price": 9.59,
+      "toppings": [
+        "American Cheese",
+        "Mayo",
+        "Mustard",
+        "Lettuce",
+        "Tomato",
+        "Pickles",
+        "Onion"
+      ],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-item-245-1-preparations-addition"
+      ],
+      "active": true
+    },
+    "248": {
+      "id": 248,
+      "name": "Cheeseburger on Wheat Bun",
+      "type": "burger",
+      "category": "Burgers & Sandwiches",
+      "description": "American cheese, mayonnaise, mustard, lettuce, tomato, pickles, and onions.",
+      "size": null,
+      "image_display_size": "off",
+      "price": 9.59,
+      "toppings": [
+        "American Cheese",
+        "Mayo",
+        "Mustard",
+        "Lettuce",
+        "Tomato",
+        "Pickles",
+        "Onion"
+      ],
+      "aliases": null,
+      "customization_group_ids": [
+        "legacy-item-245-1-preparations-addition"
+      ],
+      "active": true
+    }
+  },
+  "source": {
+    "menu_image_url": "https://www.joelees.com/images/joelees1.jpg",
+    "menu_image_date": "2025-05-22",
+    "burger_menu_url": "https://www.doordash.com/store/joe-lees-seafood-kitchen-kemah-34630633/73238987/?pickup=true",
+    "burger_prices_checked_date": "2026-12-03",
+    "notes": "Prices and descriptions were transcribed from the printed menu image. Burger names, base prices, descriptions, and topping choices were taken from DoorDash on 2026-12-03. The two Cheeseburger bun variants are each priced at $9.59 per user confirmation. DoorDash prices may differ from in-store prices; verify all prices with the restaurant before publishing. The image lists party-menu items without prices, so they are not included."
+  }
+}

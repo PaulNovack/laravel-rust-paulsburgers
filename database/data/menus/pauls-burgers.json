@@ -1,0 +1,1417 @@
+{
+  "tax_rate": 0.08,
+  "restaurant_name": "Paul's Burgers",
+  "restaurant_slug": "pauls-burgers",
+  "menu_name": "Main Menu",
+  "menu_slug": "main",
+  "toppings": [
+    "2 Beef Patties",
+    "American Cheese",
+    "Avocado",
+    "Bacon",
+    "BBQ Sauce",
+    "Beef Patty",
+    "Blue Cheese Crumbles",
+    "Caramelized Onions",
+    "Cheddar Cheese",
+    "Chipotle Mayo",
+    "Grilled Mushrooms",
+    "Jalapeños",
+    "Ketchup",
+    "Lettuce",
+    "Mayo",
+    "Mustard",
+    "Onion",
+    "Onion Rings",
+    "Pepper Jack Cheese",
+    "Pickles",
+    "Quarter Pound Beef Patty",
+    "Ranch Dressing",
+    "Swiss Cheese",
+    "Tomato",
+    "Veggie Patty"
+  ],
+  "modifier_aliases": {
+    "Swiss Cheese": [
+      "swiss",
+      "swiss cheese"
+    ],
+    "BBQ Sauce": [
+      "bbq",
+      "bbq sauce",
+      "barbecue",
+      "barbeque",
+      "barbecue sauce",
+      "barbeque sauce"
+    ],
+    "Pickles": [
+      "pickle",
+      "pickles"
+    ],
+    "Ranch Dressing": [
+      "ranch",
+      "ranch dressing"
+    ],
+    "Tomato": [
+      "tomato",
+      "tomatoes"
+    ],
+    "Onion": [
+      "onion",
+      "onions",
+      "grilled onion",
+      "grilled onions"
+    ],
+    "American Cheese": [
+      "american",
+      "american cheese"
+    ],
+    "Mayo": [
+      "mayo",
+      "mayonnaise"
+    ],
+    "Cheddar Cheese": [
+      "cheddar",
+      "cheddar cheese",
+      "cheese",
+      "extra cheddar",
+      "cherry cheese",
+      "chedder cheese"
+    ],
+    "Caramelized Onions": [
+      "caramelized onion",
+      "caramelized onions"
+    ],
+    "Chipotle Mayo": [
+      "chipotle mayo",
+      "chipotle mayonnaise"
+    ],
+    "Jalapeños": [
+      "jalapeño",
+      "jalapeno",
+      "jalapenos",
+      "jalapeños"
+    ],
+    "Blue Cheese Crumbles": [
+      "blue cheese",
+      "blue cheese crumbles",
+      "bleu cheese",
+      "bleu"
+    ],
+    "Pepper Jack Cheese": [
+      "pepper jack",
+      "pepperjack",
+      "pepper jack cheese"
+    ],
+    "Bacon": [
+      "bacon",
+      "crispy bacon"
+    ]
+  },
+  "speech_replacements": [
+    {
+      "heard_phrase": "barbecue",
+      "replacement_phrase": "bbq"
+    },
+    {
+      "heard_phrase": "barbeque",
+      "replacement_phrase": "bbq"
+    },
+    {
+      "heard_phrase": "bar b q",
+      "replacement_phrase": "bbq"
+    },
+    {
+      "heard_phrase": "b b q",
+      "replacement_phrase": "bbq"
+    },
+    {
+      "heard_phrase": "milk shake",
+      "replacement_phrase": "milkshake"
+    },
+    {
+      "heard_phrase": "mac and cheese",
+      "replacement_phrase": "mac cheese"
+    },
+    {
+      "heard_phrase": "coke",
+      "replacement_phrase": "coca cola"
+    },
+    {
+      "heard_phrase": "cheeseburger",
+      "replacement_phrase": "cheese burger"
+    },
+    {
+      "heard_phrase": "hamburgr",
+      "replacement_phrase": "hamburger"
+    }
+  ],
+  "speech_phrase_replacements": [
+    {
+      "heard_phrase": "Okay, now",
+      "replacement_phrase": "Pay Now"
+    },
+    {
+      "heard_phrase": "Okay, now.",
+      "replacement_phrase": "Pay Now"
+    },
+    {
+      "heard_phrase": "Hey Now?",
+      "replacement_phrase": "Pay Now"
+    },
+    {
+      "heard_phrase": "John",
+      "replacement_phrase": "Done"
+    }
+  ],
+  "item_customizations_enabled": false,
+  "customization_groups": {
+    "group-1796319198933": {
+      "name": "Burger Toppings",
+      "required": true,
+      "read_options_aloud": false,
+      "min_selections": 0,
+      "max_selections": 10,
+      "options": [
+        {
+          "name": "Chedder Cheese",
+          "aliases": [],
+          "price_delta_cents": 45,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Bacon",
+          "aliases": [],
+          "price_delta_cents": 100,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Avocado",
+          "aliases": [],
+          "price_delta_cents": 75,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Ranch Dressing",
+          "aliases": [],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Caramelized Onions",
+          "aliases": [],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Raw Onions",
+          "aliases": [
+            "Onions"
+          ],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Tomatoe",
+          "aliases": [
+            "tomato"
+          ],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Jalopenos",
+          "aliases": [],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Onion Rings",
+          "aliases": [],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Grilled Mushrooms",
+          "aliases": [],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Lettuce",
+          "aliases": [
+            "Let us"
+          ],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Beef Paddy",
+          "aliases": [
+            "more beef"
+          ],
+          "price_delta_cents": 300,
+          "allow_multiple": true,
+          "min_quantity": 0,
+          "max_quantity": 3
+        },
+        {
+          "name": "BBQ Sauce",
+          "aliases": [
+            "Barbeque sauce"
+          ],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Pickles",
+          "aliases": [],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        }
+      ]
+    },
+    "group-1796331895739": {
+      "name": "Side Order Sauces",
+      "required": true,
+      "read_options_aloud": false,
+      "min_selections": 1,
+      "max_selections": 1,
+      "options": [
+        {
+          "name": "Ketchup",
+          "aliases": [
+            "catch up"
+          ],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Mayonaise",
+          "aliases": [
+            "Mayo"
+          ],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Ranch Dressing",
+          "aliases": [
+            "Ranch"
+          ],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "None",
+          "aliases": [],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        }
+      ]
+    },
+    "group-1796351422933": {
+      "name": "Salad Dressings",
+      "required": false,
+      "read_options_aloud": false,
+      "min_selections": 0,
+      "max_selections": 1,
+      "options": [
+        {
+          "name": "Ranch Dressing",
+          "aliases": [
+            "Ranch"
+          ],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Blue Cheese Dressing ",
+          "aliases": [
+            "Blue Cheese"
+          ],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Italian Dressing",
+          "aliases": [
+            "Italian"
+          ],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Caeser Dressing",
+          "aliases": [
+            "Caeser"
+          ],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        },
+        {
+          "name": "Thousand Island Dressing",
+          "aliases": [
+            "Thousand Island"
+          ],
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
+        }
+      ]
+    }
+  },
+  "display_settings": {
+    "order_display_id": 1,
+    "rotation_interval_seconds": 8,
+    "displays": [
+      {
+        "id": 1,
+        "show_order": true,
+        "mode": "menu",
+        "categories": [],
+        "item_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "category_order": [
+          "burger",
+          "side",
+          "drink"
+        ]
+      },
+      {
+        "id": 2,
+        "show_order": true,
+        "mode": "menu",
+        "categories": [],
+        "item_ids": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36
+        ],
+        "category_order": []
+      },
+      {
+        "id": 3,
+        "show_order": true,
+        "mode": "menu",
+        "categories": [],
+        "item_ids": [
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52
+        ],
+        "category_order": []
+      }
+    ]
+  },
+  "menu_settings": {
+    "active": true,
+    "primary_color": "#C2410C",
+    "accent_color": "#FFEDD5",
+    "background_color": "#FAFAFA",
+    "surface_color": "#FFFFFF",
+    "layout": "classic",
+    "item_columns": 4,
+    "speech_display_scale": "normal",
+    "customization_group_font_scale": "large"
+  },
+  "items": {
+    "1": {
+      "id": 1,
+      "name": "Classic Hamburger",
+      "type": "burger",
+      "category": "Burgers",
+      "description": null,
+      "size": null,
+      "image_filename": "31b5d406-866b-4312-af30-e1dfd967cefc.webp",
+      "image_display_size": "212px",
+      "price": 5.99,
+      "toppings": [
+        "Beef Patty",
+        "Lettuce",
+        "Tomato",
+        "Onion",
+        "Pickles"
+      ],
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796319198933"
+      ],
+      "active": true
+    },
+    "10": {
+      "id": 10,
+      "name": "Quarter Pound Burger",
+      "type": "burger",
+      "category": "Burgers",
+      "description": null,
+      "size": null,
+      "image_filename": "cdd590d1-913f-449d-a977-1f872d35944d.webp",
+      "image_display_size": "212px",
+      "price": 6.79,
+      "toppings": [
+        "Quarter Pound Beef Patty",
+        "Lettuce",
+        "Tomato",
+        "Onion"
+      ],
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796319198933"
+      ],
+      "active": true
+    },
+    "11": {
+      "id": 11,
+      "name": "BBQ Bacon Burger",
+      "type": "burger",
+      "category": "Burgers",
+      "description": null,
+      "size": null,
+      "image_filename": "5f5c5158-61d5-4b1c-ad52-4b9329b76d7e.webp",
+      "image_display_size": "212px",
+      "price": 7.79,
+      "toppings": [
+        "Beef Patty",
+        "Bacon",
+        "BBQ Sauce",
+        "Cheddar Cheese"
+      ],
+      "aliases": [
+        "barbecue bacon burger"
+      ],
+      "customization_group_ids": [
+        "group-1796319198933"
+      ],
+      "active": true
+    },
+    "12": {
+      "id": 12,
+      "name": "Classic Double",
+      "type": "burger",
+      "category": "Burgers",
+      "description": null,
+      "size": null,
+      "image_filename": "35fa6e39-928f-44a9-b944-8d2ee9d37779.webp",
+      "image_display_size": "212px",
+      "price": 8.19,
+      "toppings": [
+        "2 Beef Patties",
+        "Lettuce",
+        "Tomato",
+        "Pickles",
+        "Onion"
+      ],
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796319198933"
+      ],
+      "active": true
+    },
+    "13": {
+      "id": 13,
+      "name": "Chili Cheese Fries",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Regular",
+      "image_filename": "115602de-6142-49e5-b888-7325096f1cf5.webp",
+      "image_display_size": "212px",
+      "price": 5.49,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796331895739"
+      ],
+      "active": true
+    },
+    "14": {
+      "id": 14,
+      "name": "Chili Cheese Fries",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Large",
+      "image_filename": "3cd0a987-5587-419f-9c18-fea684aee505.webp",
+      "image_display_size": "off",
+      "price": 6.49,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796331895739"
+      ],
+      "active": true
+    },
+    "15": {
+      "id": 15,
+      "name": "Coleslaw",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Regular",
+      "image_filename": "c92fd5b4-3b31-4d76-bea6-b4a4a4ec0917.webp",
+      "image_display_size": "212px",
+      "price": 2.49,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "16": {
+      "id": 16,
+      "name": "Coleslaw",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Large",
+      "image_filename": "869b7ef0-f4f4-46ca-b7c8-a7e41a464803.webp",
+      "image_display_size": "off",
+      "price": 3.49,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "17": {
+      "id": 17,
+      "name": "Curly Fries",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Regular",
+      "image_filename": "9d4452d7-ea4d-4e7c-b6ed-e5f5c1d76dd6.webp",
+      "image_display_size": "212px",
+      "price": 3.49,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796331895739"
+      ],
+      "active": true
+    },
+    "18": {
+      "id": 18,
+      "name": "Curly Fries",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Large",
+      "image_filename": "7255be31-4662-45eb-90bf-bba58ab9c5dd.webp",
+      "image_display_size": "off",
+      "price": 4.49,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796331895739"
+      ],
+      "active": true
+    },
+    "19": {
+      "id": 19,
+      "name": "French Fries",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Regular",
+      "image_filename": "1fecdb9a-fff8-40a2-aefe-70e311193d9e.webp",
+      "image_display_size": "212px",
+      "price": 2.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796331895739"
+      ],
+      "active": true
+    },
+    "2": {
+      "id": 2,
+      "name": "Cheeseburger",
+      "type": "burger",
+      "category": "Burgers",
+      "description": null,
+      "size": null,
+      "image_filename": "d4552683-0818-4cd5-a244-df88403dc71b.webp",
+      "image_display_size": "212px",
+      "price": 6.49,
+      "toppings": [
+        "Beef Patty",
+        "Cheddar Cheese",
+        "Lettuce",
+        "Tomato",
+        "Onion",
+        "Pickles"
+      ],
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796319198933"
+      ],
+      "active": true
+    },
+    "20": {
+      "id": 20,
+      "name": "French Fries",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Large",
+      "image_filename": "48ddcf46-19c5-41e8-ae99-ea317eaec782.webp",
+      "image_display_size": "off",
+      "price": 3.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796331895739"
+      ],
+      "active": true
+    },
+    "21": {
+      "id": 21,
+      "name": "Garlic Parmesan Fries",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Regular",
+      "image_filename": "f21cf8a6-85b8-48f8-a70d-90147c272d53.webp",
+      "image_display_size": "212px",
+      "price": 4.49,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796331895739"
+      ],
+      "active": true
+    },
+    "22": {
+      "id": 22,
+      "name": "Garlic Parmesan Fries",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Large",
+      "image_filename": "8cef576b-9578-453e-a4d7-2bd720de564b.webp",
+      "image_display_size": "off",
+      "price": 5.49,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796331895739"
+      ],
+      "active": true
+    },
+    "23": {
+      "id": 23,
+      "name": "Mac & Cheese Bites",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Regular",
+      "image_filename": "9eadf5c7-c3be-40dc-bf7f-ec40e8be9fa8.webp",
+      "image_display_size": "212px",
+      "price": 4.29,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796331895739"
+      ],
+      "active": true
+    },
+    "24": {
+      "id": 24,
+      "name": "Mac & Cheese Bites",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Large",
+      "image_display_size": "off",
+      "price": 5.29,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796331895739"
+      ],
+      "active": true
+    },
+    "25": {
+      "id": 25,
+      "name": "Mozzarella Sticks",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Regular",
+      "image_filename": "a755a666-d489-48e7-979f-31c38d39a75e.webp",
+      "image_display_size": "212px",
+      "price": 4.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796331895739"
+      ],
+      "active": true
+    },
+    "26": {
+      "id": 26,
+      "name": "Mozzarella Sticks",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Large",
+      "image_display_size": "off",
+      "price": 5.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "27": {
+      "id": 27,
+      "name": "Onion Rings",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Regular",
+      "image_filename": "add208f6-b476-4e75-b3ad-3e20621198b3.webp",
+      "image_display_size": "212px",
+      "price": 3.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796331895739"
+      ],
+      "active": true
+    },
+    "28": {
+      "id": 28,
+      "name": "Onion Rings",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Large",
+      "image_display_size": "off",
+      "price": 4.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796331895739"
+      ],
+      "active": true
+    },
+    "29": {
+      "id": 29,
+      "name": "Pickle Chips",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Regular",
+      "image_filename": "57475777-7948-4783-a3f5-6ddbc140b109.webp",
+      "image_display_size": "212px",
+      "price": 2.79,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796331895739"
+      ],
+      "active": true
+    },
+    "3": {
+      "id": 3,
+      "name": "Bacon Burger",
+      "type": "burger",
+      "category": "Burgers",
+      "description": null,
+      "size": null,
+      "image_filename": "ab62d45a-473a-4969-aa25-848924dc26a8.webp",
+      "image_display_size": "212px",
+      "price": 7.49,
+      "toppings": [
+        "Beef Patty",
+        "Bacon",
+        "Cheddar Cheese",
+        "BBQ Sauce"
+      ],
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796319198933"
+      ],
+      "active": true
+    },
+    "30": {
+      "id": 30,
+      "name": "Pickle Chips",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Large",
+      "image_display_size": "off",
+      "price": 3.79,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796331895739"
+      ],
+      "active": true
+    },
+    "31": {
+      "id": 31,
+      "name": "Side Salad",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Regular",
+      "image_filename": "8687eef2-c7f0-4b6d-a01e-498463913ed2.webp",
+      "image_display_size": "212px",
+      "price": 3.49,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796351422933"
+      ],
+      "active": true
+    },
+    "32": {
+      "id": 32,
+      "name": "Side Salad",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Large",
+      "image_display_size": "off",
+      "price": 4.49,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796351422933"
+      ],
+      "active": true
+    },
+    "33": {
+      "id": 33,
+      "name": "Sweet Potato Fries",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Regular",
+      "image_filename": "c7427237-8387-44c1-92e0-f5827425b595.webp",
+      "image_display_size": "212px",
+      "price": 3.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796331895739"
+      ],
+      "active": true
+    },
+    "34": {
+      "id": 34,
+      "name": "Sweet Potato Fries",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Large",
+      "image_display_size": "off",
+      "price": 4.99,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796331895739"
+      ],
+      "active": true
+    },
+    "35": {
+      "id": 35,
+      "name": "Tater Tots",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Regular",
+      "image_filename": "b6abc65c-21f4-4855-a106-4bb60d3d48cb.webp",
+      "image_display_size": "212px",
+      "price": 3.29,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796331895739"
+      ],
+      "active": true
+    },
+    "36": {
+      "id": 36,
+      "name": "Tater Tots",
+      "type": "side",
+      "category": "sides",
+      "description": null,
+      "size": "Large",
+      "image_display_size": "off",
+      "price": 4.29,
+      "toppings": null,
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796331895739"
+      ],
+      "active": true
+    },
+    "37": {
+      "id": 37,
+      "name": "Chocolate Milkshake",
+      "type": "drink",
+      "category": "drink",
+      "description": null,
+      "size": "Regular",
+      "image_filename": "c0f80117-a0d1-43b2-84b0-561acf8d3479.webp",
+      "image_display_size": "212px",
+      "price": 3.49,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "38": {
+      "id": 38,
+      "name": "Chocolate Milkshake",
+      "type": "drink",
+      "category": "drink",
+      "description": null,
+      "size": "Large",
+      "image_display_size": "off",
+      "price": 4.49,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "39": {
+      "id": 39,
+      "name": "Coca-Cola",
+      "type": "drink",
+      "category": "drink",
+      "description": null,
+      "size": "Regular",
+      "image_filename": "c38fefb2-9fec-420b-af1f-5e0f3dab35fe.webp",
+      "image_display_size": "212px",
+      "price": 1.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "4": {
+      "id": 4,
+      "name": "Mushroom Swiss Burger",
+      "type": "burger",
+      "category": "Burgers",
+      "description": null,
+      "size": null,
+      "image_filename": "62cf6c9c-6993-4a55-8baf-f0872820499d.webp",
+      "image_display_size": "212px",
+      "price": 7.29,
+      "toppings": [
+        "Beef Patty",
+        "Swiss Cheese",
+        "Grilled Mushrooms"
+      ],
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796319198933"
+      ],
+      "active": true
+    },
+    "40": {
+      "id": 40,
+      "name": "Coca-Cola",
+      "type": "drink",
+      "category": "drink",
+      "description": null,
+      "size": "Large",
+      "image_display_size": "off",
+      "price": 2.49,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "41": {
+      "id": 41,
+      "name": "Diet Coke",
+      "type": "drink",
+      "category": "drink",
+      "description": null,
+      "size": "Regular",
+      "image_filename": "6b15991d-758b-4ef1-ae5b-e6b15fcde5fa.webp",
+      "image_display_size": "212px",
+      "price": 1.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "42": {
+      "id": 42,
+      "name": "Diet Coke",
+      "type": "drink",
+      "category": "drink",
+      "description": null,
+      "size": "Large",
+      "image_display_size": "off",
+      "price": 2.49,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "43": {
+      "id": 43,
+      "name": "Iced Tea",
+      "type": "drink",
+      "category": "drink",
+      "description": null,
+      "size": "Regular",
+      "image_filename": "0bf1d240-c5fb-4524-a7d1-753a60419c51.webp",
+      "image_display_size": "212px",
+      "price": 1.79,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "44": {
+      "id": 44,
+      "name": "Iced Tea",
+      "type": "drink",
+      "category": "drink",
+      "description": null,
+      "size": "Large",
+      "image_display_size": "off",
+      "price": 2.29,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "45": {
+      "id": 45,
+      "name": "Lemonade",
+      "type": "drink",
+      "category": "drink",
+      "description": null,
+      "size": "Regular",
+      "image_filename": "c3739294-507f-4ebe-8865-e772de022451.webp",
+      "image_display_size": "212px",
+      "price": 1.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "46": {
+      "id": 46,
+      "name": "Lemonade",
+      "type": "drink",
+      "category": "drink",
+      "description": null,
+      "size": "Large",
+      "image_display_size": "off",
+      "price": 2.49,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "47": {
+      "id": 47,
+      "name": "Root Beer",
+      "type": "drink",
+      "category": "drink",
+      "description": null,
+      "size": "Regular",
+      "image_filename": "09fff9af-461e-4882-98c6-6084cfdd9a98.webp",
+      "image_display_size": "212px",
+      "price": 1.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "48": {
+      "id": 48,
+      "name": "Root Beer",
+      "type": "drink",
+      "category": "drink",
+      "description": null,
+      "size": "Large",
+      "image_display_size": "off",
+      "price": 2.49,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "49": {
+      "id": 49,
+      "name": "Sprite",
+      "type": "drink",
+      "category": "drink",
+      "description": null,
+      "size": "Regular",
+      "image_filename": "0a95a70b-254b-4dcb-b918-4c1c935f523f.webp",
+      "image_display_size": "212px",
+      "price": 1.99,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "5": {
+      "id": 5,
+      "name": "BBQ Burger",
+      "type": "burger",
+      "category": "Burgers",
+      "description": null,
+      "size": null,
+      "image_filename": "868e375a-5419-4a5f-9606-febdc323be2c.webp",
+      "image_display_size": "212px",
+      "price": 7.59,
+      "toppings": [
+        "Beef Patty",
+        "Onion Rings",
+        "BBQ Sauce",
+        "Cheddar Cheese"
+      ],
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796319198933"
+      ],
+      "active": true
+    },
+    "50": {
+      "id": 50,
+      "name": "Sprite",
+      "type": "drink",
+      "category": "drink",
+      "description": null,
+      "size": "Large",
+      "image_display_size": "off",
+      "price": 2.49,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "51": {
+      "id": 51,
+      "name": "Vanilla Milkshake",
+      "type": "drink",
+      "category": "drink",
+      "description": null,
+      "size": "Regular",
+      "image_filename": "d9f50070-4f4d-4014-aa36-a4f75b60925d.webp",
+      "image_display_size": "212px",
+      "price": 3.49,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "52": {
+      "id": 52,
+      "name": "Vanilla Milkshake",
+      "type": "drink",
+      "category": "drink",
+      "description": null,
+      "size": "Large",
+      "image_display_size": "off",
+      "price": 4.49,
+      "toppings": null,
+      "aliases": null,
+      "active": true
+    },
+    "6": {
+      "id": 6,
+      "name": "Double Cheeseburger",
+      "type": "burger",
+      "category": "Burgers",
+      "description": null,
+      "size": null,
+      "image_filename": "b2a94539-67bd-4376-9ad2-a1fdff726429.webp",
+      "image_display_size": "212px",
+      "price": 8.49,
+      "toppings": [
+        "2 Beef Patties",
+        "American Cheese",
+        "Lettuce",
+        "Tomato"
+      ],
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796319198933"
+      ],
+      "active": true
+    },
+    "7": {
+      "id": 7,
+      "name": "Veggie Burger",
+      "type": "burger",
+      "category": "Burgers",
+      "description": null,
+      "size": null,
+      "image_filename": "e1dc5e07-f0ac-42a8-a4b2-845315cd4d97.webp",
+      "image_display_size": "212px",
+      "price": 6.99,
+      "toppings": [
+        "Veggie Patty",
+        "Lettuce",
+        "Tomato",
+        "Onion",
+        "Avocado"
+      ],
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796319198933"
+      ],
+      "active": true
+    },
+    "8": {
+      "id": 8,
+      "name": "Spicy Jalapeño Burger",
+      "type": "burger",
+      "category": "Burgers",
+      "description": null,
+      "size": null,
+      "image_filename": "c81e04a4-4392-4404-a68f-f846f764f89a.webp",
+      "image_display_size": "212px",
+      "price": 7.19,
+      "toppings": [
+        "Beef Patty",
+        "Pepper Jack Cheese",
+        "Jalapeños",
+        "Chipotle Mayo"
+      ],
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796319198933"
+      ],
+      "active": true
+    },
+    "9": {
+      "id": 9,
+      "name": "Blue Cheese Burger",
+      "type": "burger",
+      "category": "Burgers",
+      "description": null,
+      "size": null,
+      "image_filename": "c097a58a-c8b4-4219-ad0f-4007ce9ab3b3.webp",
+      "image_display_size": "212px",
+      "price": 7.39,
+      "toppings": [
+        "Beef Patty",
+        "Blue Cheese Crumbles",
+        "Caramelized Onions"
+      ],
+      "aliases": null,
+      "customization_group_ids": [
+        "group-1796319198933"
+      ],
+      "active": true
+    }
+  },
+  "test_phrases": [
+    {
+      "phrase": "add two #3 with ketchup",
+      "expected_action": "add",
+      "expected_item_id": 3,
+      "expected_item_name": "Bacon Burger",
+      "expected_quantity": 2,
+      "expected_add": [
+        "Ketchup"
+      ],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Adding number six.",
+      "expected_action": "add",
+      "expected_item_id": 6,
+      "expected_item_name": "Double Cheeseburger",
+      "expected_quantity": 1,
+      "expected_add": [],
+      "expected_remove": []
+    },
+    {
+      "phrase": "Add a number of five.",
+      "expected_action": "add",
+      "expected_item_id": 5,
+      "expected_item_name": "BBQ Burger",
+      "expected_quantity": 1,
+      "expected_add": [],
+      "expected_remove": []
+    }
+  ]
+}
