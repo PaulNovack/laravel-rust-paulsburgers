@@ -13,8 +13,7 @@
 /bootstrap/ssr
 
 # Local environment
-.env
-/.env.docker
+
 /.cargo/config.local.toml
 
 # Local speech model weights
