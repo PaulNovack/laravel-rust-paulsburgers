@@ -56,6 +56,7 @@ async fn configured_clickable_screens_allow_ordering(app: Application) -> larave
             .assert_ok()
             .assert_inertia()
             .component("BurgerJoint")
+            .equals("assignedDisplay", true)
             .equals("displayOnly", false)
             .equals("showOrderPanel", false);
     }
@@ -65,7 +66,8 @@ async fn configured_clickable_screens_allow_ordering(app: Application) -> larave
         .assert_ok()
         .assert_inertia()
         .component("BurgerJoint")
-        .scope("menu", |menu| menu.equals("item_columns", 3).etc())
+        .equals("assignedDisplay", true)
+        .scope("menu", |menu| menu.equals("item_columns", 5).etc())
         .equals("showOrderPanel", true);
 
     Ok(())

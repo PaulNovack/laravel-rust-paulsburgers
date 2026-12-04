@@ -106,6 +106,7 @@ interface Props {
     activeTab: 'order' | 'list';
     speechOnly: boolean;
     displayOnly: boolean;
+    assignedDisplay: boolean;
     categorical: boolean;
     showOrderPanel: boolean;
     categoryOrder: string[];
@@ -159,6 +160,7 @@ export default function BurgerJoint({
     activeTab,
     speechOnly,
     displayOnly,
+    assignedDisplay,
     categorical,
     showOrderPanel,
     categoryOrder,
@@ -173,7 +175,12 @@ export default function BurgerJoint({
     const hasOrderPanel = speechOnly || (!rotationMode && (activeTab === 'list' ? !displayOnly : showOrderPanel));
     const usesSpeechLayout = speechOnly || rotationMode;
     const usesDisplaySizing = usesSpeechLayout || (activeTab === 'order' && !displayOnly);
-    const itemColumns = itemColumnClass(menu.item_columns, usesSpeechLayout);
+    const compactDisplayGrid = assignedDisplay || rotationMode;
+    const itemColumns = itemColumnClass(
+        compactDisplayGrid ? Math.min(menu.item_columns, 5) : menu.item_columns,
+        usesSpeechLayout,
+        compactDisplayGrid,
+    );
     const displaySizing = menuDisplaySizing[menu.speech_display_scale];
     const customizationGroupScale = customizationGroupScales[menu.customization_group_font_scale];
     const [orderItems, setOrderItems] = useState(initialOrder);
@@ -291,7 +298,6 @@ export default function BurgerJoint({
             (left, right) => compareMenuText(left.name, right.name) || compareMenuText(left.details, right.details),
         ),
     }));
-
     useEffect(
         () => () => {
             listeningRef.current = false;
@@ -1291,10 +1297,12 @@ export default function BurgerJoint({
             )}
 
             <section
-                className={`grid gap-4 lg:min-h-0 lg:flex-1 ${hasOrderPanel ? 'lg:grid-cols-[minmax(20rem,0.36fr)_minmax(0,1fr)]' : 'grid-cols-1'}`}
+                className={`grid gap-4 ${compactDisplayGrid ? 'md:min-h-0 md:flex-1' : 'lg:min-h-0 lg:flex-1'} ${hasOrderPanel ? (compactDisplayGrid ? 'md:grid-cols-[minmax(20rem,0.36fr)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(20rem,0.36fr)_minmax(0,1fr)]') : 'grid-cols-1'}`}
             >
                 {hasOrderPanel && (
-                    <div className="space-y-4 lg:min-h-0 lg:overflow-y-auto">
+                    <div
+                        className={`space-y-4 ${compactDisplayGrid ? 'md:min-h-0 md:overflow-y-auto' : 'lg:min-h-0 lg:overflow-y-auto'}`}
+                    >
                         {activeTab === 'order' ? (
                             <section className="bj-theme-border bj-theme-surface rounded-2xl border p-5 shadow-sm">
                                 <div className="flex items-center justify-between gap-3">
@@ -1586,7 +1594,7 @@ export default function BurgerJoint({
                 )}
 
                 <aside
-                    className={`bj-theme-border bj-theme-surface rounded-2xl border shadow-sm lg:min-h-0 lg:overflow-y-auto ${displayOnly ? 'p-3' : 'p-2'}`}
+                    className={`bj-theme-border bj-theme-surface rounded-2xl border shadow-sm ${compactDisplayGrid ? 'md:min-h-0 md:overflow-y-auto' : 'lg:min-h-0 lg:overflow-y-auto'} ${displayOnly ? 'p-3' : 'p-2'}`}
                 >
                     {categorical && (
                         <nav aria-label="Menu categories" className="mb-3">
@@ -1609,24 +1617,30 @@ export default function BurgerJoint({
                         </nav>
                     )}
                     <div className={`grid gap-1 ${itemColumns}`}>
-                        {menuSections.map(({ key, title, groups }) => {
+                        {menuSections.map(({ key, title, groups }, index) => {
                             const sectionGrid = menuSectionGridClass(
                                 groups.length,
                                 menu.item_columns,
                                 usesSpeechLayout,
+                                index > 0 ? menuSections[index - 1].groups.length : undefined,
+                                index < menuSections.length - 1 ? menuSections[index + 1].groups.length : undefined,
                             );
 
                             return (
                                 <section
                                     key={key}
-                                    className={`${sectionGrid.span} min-w-0 ${displayOnly ? 'bj-menu-category' : ''}`}
+                                    className={`${compactDisplayGrid ? 'contents' : sectionGrid.span} min-w-0 ${displayOnly ? 'bj-menu-category' : ''}`}
                                 >
                                     <h3
-                                        className={`bj-menu-category-heading bj-theme-divider mb-1 border-b pb-0.5 font-semibold capitalize leading-5 ${usesDisplaySizing ? displaySizing.categoryHeading : displayOnly ? 'text-base' : 'text-xs'}`}
+                                        className={`${compactDisplayGrid ? 'hidden' : ''} bj-menu-category-heading bj-theme-divider mb-1 border-b pb-0.5 font-semibold capitalize leading-5 ${usesDisplaySizing ? displaySizing.categoryHeading : displayOnly ? 'text-base' : 'text-xs'}`}
                                     >
                                         {title}
                                     </h3>
-                                    <ul className={`grid gap-0.5 ${sectionGrid.columns}`}>
+                                    <ul
+                                        className={
+                                            compactDisplayGrid ? 'contents' : `grid gap-0.5 ${sectionGrid.columns}`
+                                        }
+                                    >
                                         {groups.map((group) => {
                                             const imageItem = group.items.find(
                                                 (item) => item.image_filename && item.image_display_size !== 'off',
@@ -1635,8 +1649,13 @@ export default function BurgerJoint({
                                             return (
                                                 <li
                                                     key={group.key}
-                                                    className={`bj-theme-border bj-theme-surface flex h-full min-w-0 flex-col rounded-lg border ${displayOnly && !rotationMode ? 'p-0.5' : usesDisplaySizing ? displaySizing.tilePadding : 'p-1'}`}
+                                                    className={`bj-theme-border bj-theme-surface flex h-full min-w-0 flex-col rounded-lg border ${compactDisplayGrid ? 'p-0.5' : usesDisplaySizing ? displaySizing.tilePadding : displayOnly ? 'p-0.5' : 'p-1'}`}
                                                 >
+                                                    {compactDisplayGrid && (
+                                                        <p className="bj-menu-category-heading mb-0.5 text-[10px] font-semibold uppercase leading-3 tracking-wide">
+                                                            {title}
+                                                        </p>
+                                                    )}
                                                     {imageItem?.image_filename && (
                                                         <img
                                                             src={menuItemImageUrl(
@@ -1654,12 +1673,12 @@ export default function BurgerJoint({
                                                         />
                                                     )}
                                                     <p
-                                                        className={`bj-menu-item-name break-words font-medium ${usesDisplaySizing ? displaySizing.itemName : displayOnly ? 'text-sm' : 'text-xs'}`}
+                                                        className={`bj-menu-item-name break-words font-medium ${compactDisplayGrid ? 'line-clamp-2 text-xs leading-4' : usesDisplaySizing ? displaySizing.itemName : displayOnly ? 'text-sm' : 'text-xs'}`}
                                                         title={group.name}
                                                     >
                                                         {group.name}
                                                     </p>
-                                                    {group.details && (
+                                                    {group.details && !compactDisplayGrid && (
                                                         <p
                                                             className={`bj-menu-item-details break-words text-zinc-600 ${usesDisplaySizing ? displaySizing.itemDetails : displayOnly ? 'text-xs leading-4' : 'text-[10px] leading-3'}`}
                                                             title={group.details}
@@ -1668,7 +1687,7 @@ export default function BurgerJoint({
                                                         </p>
                                                     )}
                                                     <div
-                                                        className={`mt-auto flex gap-1 pt-1 ${usesSpeechLayout ? 'flex-col' : 'flex-wrap'}`}
+                                                        className={`mt-auto flex gap-1 pt-1 ${usesSpeechLayout && !compactDisplayGrid ? 'flex-col' : 'flex-wrap'}`}
                                                     >
                                                         {group.items.map((item) =>
                                                             activeTab === 'order' &&
@@ -1685,7 +1704,7 @@ export default function BurgerJoint({
                                                                     }
                                                                     aria-label={`${item.customization_groups?.length ? 'Customize' : 'Add'} #${item.item_number} ${item.size ? `${item.size} ` : ''}${group.name}`}
                                                                     title={`${item.customization_groups?.length ? 'Customize' : 'Add'} #${item.item_number} ${item.size ? `${item.size} ` : ''}${group.name}`}
-                                                                    className={`bj-menu-item-label bj-theme-accent flex min-h-8 min-w-14 items-center justify-between gap-1 rounded-md px-1 py-0.5 font-semibold disabled:opacity-50 ${usesSpeechLayout ? 'w-full' : 'flex-1'} ${usesDisplaySizing ? displaySizing.itemOptions : 'text-[10px] leading-3'}`}
+                                                                    className={`bj-menu-item-label bj-theme-accent flex ${compactDisplayGrid ? 'min-h-6' : 'min-h-8'} min-w-14 items-center justify-between gap-1 rounded-md px-1 py-0.5 font-semibold disabled:opacity-50 ${usesSpeechLayout && !compactDisplayGrid ? 'w-full' : 'flex-1'} ${compactDisplayGrid ? 'text-[10px] leading-3' : usesDisplaySizing ? displaySizing.itemOptions : 'text-[10px] leading-3'}`}
                                                                 >
                                                                     <span className="min-w-0">
                                                                         #{item.item_number}
@@ -1699,7 +1718,7 @@ export default function BurgerJoint({
                                                                 <span
                                                                     key={item.id}
                                                                     title={`${item.size ? `${item.size} ` : ''}${money(Number(item.price))}`}
-                                                                    className={`bj-menu-item-label bj-theme-accent flex min-h-8 min-w-14 items-center justify-between gap-1 rounded-md px-1 py-0.5 font-semibold ${usesSpeechLayout ? 'w-full' : 'flex-1'} ${usesDisplaySizing ? displaySizing.itemOptions : displayOnly ? 'text-sm leading-5' : 'text-[10px] leading-3'}`}
+                                                                    className={`bj-menu-item-label bj-theme-accent flex ${compactDisplayGrid ? 'min-h-6' : 'min-h-8'} min-w-14 items-center justify-between gap-1 rounded-md px-1 py-0.5 font-semibold ${usesSpeechLayout && !compactDisplayGrid ? 'w-full' : 'flex-1'} ${compactDisplayGrid ? 'text-[10px] leading-3' : usesDisplaySizing ? displaySizing.itemOptions : displayOnly ? 'text-sm leading-5' : 'text-[10px] leading-3'}`}
                                                                 >
                                                                     <span className="min-w-0">
                                                                         #{item.item_number}
@@ -1986,24 +2005,28 @@ function menuLayout(layout: string): MenuLayout {
     return layout === 'compact' || layout === 'cards' ? layout : 'classic';
 }
 
-function itemColumnClass(columns: number, speechOnly = false): string {
+function itemColumnClass(columns: number, speechOnly = false, compactDisplayGrid = false): string {
     switch (columns) {
         case 2:
-            return 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-2';
+            return compactDisplayGrid
+                ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-2'
+                : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-2';
         case 4:
-            return speechOnly
+            return speechOnly || compactDisplayGrid
                 ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-4'
                 : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4';
         case 5:
-            return speechOnly
+            return speechOnly || compactDisplayGrid
                 ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-5'
                 : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-5';
         case 6:
-            return speechOnly
+            return speechOnly || compactDisplayGrid
                 ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-6'
                 : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-6';
         default:
-            return 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-3';
+            return compactDisplayGrid
+                ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3'
+                : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-3';
     }
 }
 
@@ -2040,18 +2063,43 @@ const menuSectionColumnClasses: Record<MenuSectionGridBreakpoint, Record<number,
     },
 };
 
-function menuSectionGridClass(groupCount: number, columns: number, speechLayout: boolean) {
+function menuSectionGridClass(
+    groupCount: number,
+    columns: number,
+    speechLayout: boolean,
+    previousGroupCount?: number,
+    nextGroupCount?: number,
+) {
     const smallCount = Math.max(1, Math.min(groupCount, 2));
-    const wideCount = Math.max(1, Math.min(groupCount, columns));
     const wideBreakpoint = speechLayout && columns >= 4 ? 'md' : 'xl';
     const base = menuSectionColumnClasses.base[1];
-    const small = menuSectionColumnClasses.sm[smallCount];
-    const wide = menuSectionColumnClasses[wideBreakpoint][wideCount];
+    const smallSpan = menuSectionSpan(groupCount, 2, previousGroupCount, nextGroupCount);
+    const wideSpan = menuSectionSpan(groupCount, columns, previousGroupCount, nextGroupCount);
+    const small = menuSectionColumnClasses.sm[smallSpan];
+    const smallGrid = menuSectionColumnClasses.sm[smallCount];
+    const wide = menuSectionColumnClasses[wideBreakpoint][wideSpan];
+    const wideGrid = menuSectionColumnClasses[wideBreakpoint][Math.min(groupCount, wideSpan)];
 
     return {
         span: `${base.span} ${small.span} ${wide.span}`,
-        columns: `${base.columns} ${small.columns} ${wide.columns}`,
+        columns: `${base.columns} ${smallGrid.columns} ${wideGrid.columns}`,
     };
+}
+
+function menuSectionSpan(groupCount: number, columns: number, previousGroupCount?: number, nextGroupCount?: number) {
+    const span = Math.max(1, Math.min(groupCount, columns));
+    const nextSpan = nextGroupCount === undefined ? 0 : Math.min(nextGroupCount, columns);
+
+    if (
+        previousGroupCount !== undefined &&
+        previousGroupCount >= columns &&
+        nextGroupCount !== undefined &&
+        span + nextSpan > columns
+    ) {
+        return Math.max(1, columns - nextSpan);
+    }
+
+    return span;
 }
 
 function isMainMenuCommand(text: string): boolean {

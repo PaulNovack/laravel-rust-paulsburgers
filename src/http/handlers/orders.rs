@@ -263,6 +263,7 @@ async fn page(
             activeTab => active_tab,
             speechOnly => speech_only,
             displayOnly => display_only,
+            assignedDisplay => display.is_some(),
             categorical,
             showOrderPanel => show_order_panel,
             categoryOrder => category_order,

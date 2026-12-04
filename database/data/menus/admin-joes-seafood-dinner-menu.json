@@ -10,49 +10,59 @@
     "2 Beef Patties",
     "Extra Mayo",
     "Extra Mustard",
-    "Extra Onion",
-    "Extra Patty",
-    "Extra Pickles",
-    "Extra Tomato",
-    "Extra Lettuce",
-    "Grilled Jalapeños",
-    "Grilled Mushrooms",
-    "Grilled Onions",
-    "Ketchup",
-    "Lettuce",
-    "Mayo",
-    "Mustard",
-    "Onion",
-    "Pickles",
-    "Raw Onions",
     "Sliced Jalapeños",
     "Swiss Cheese",
-    "Tomato"
+    "Hey now.",
+    "New topping"
   ],
   "modifier_aliases": {
-    "American Cheese": [
-      "american"
-    ],
-    "Swiss Cheese": [
-      "swiss"
-    ],
-    "Grilled Jalapeños": [
-      "grilled jalapenos",
-      "grilled jalapeno"
+    "Hey now.": [
+      "Pay now"
     ],
     "Sliced Jalapeños": [
       "sliced jalapenos",
       "sliced jalapeno"
     ],
-    "Mayo": [
-      "mayonnaise"
+    "American Cheese": [
+      "american"
     ],
+    "Bacon": [
+      "Bacon"
+    ],
+    "2 Beef Patties": [
+      "2 Beef Patties"
+    ],
+    "Swiss Cheese": [
+      "swiss"
+    ],
+    "Extra Mustard": [
+      "Extra Mustard"
+    ],
+    "New topping": [],
     "Extra Mayo": [
       "extra mayonnaise"
     ]
   },
-  "speech_replacements": [],
-  "speech_phrase_replacements": [],
+  "speech_replacements": [
+    {
+      "heard_phrase": "another",
+      "replacement_phrase": "Number"
+    }
+  ],
+  "speech_phrase_replacements": [
+    {
+      "heard_phrase": "Okay now.",
+      "replacement_phrase": "Pay Now."
+    },
+    {
+      "heard_phrase": "Hey Now",
+      "replacement_phrase": "Pay Now"
+    },
+    {
+      "heard_phrase": "John",
+      "replacement_phrase": "Done"
+    }
+  ],
   "item_customizations_enabled": true,
   "customization_groups": {
     "group-1796320433639": {
@@ -761,7 +771,7 @@
   "display_settings": {
     "order_display_id": 1,
     "rotation_interval_seconds": 10,
-    "rotation_show_order": false,
+    "rotation_show_order": true,
     "displays": [
       {
         "id": 1,
@@ -778,12 +788,18 @@
           209,
           210,
           211,
+          218,
+          219,
+          220,
+          221,
+          222,
           230
         ],
         "category_order": [
-          "Starters",
-          "Side Orders",
           "Salads",
+          "Starters",
+          "Po'Boys",
+          "Side Orders",
           "Burgers & Sandwiches",
           "Combination Dinners",
           "Blue Plate Specials",
@@ -791,7 +807,6 @@
           "Fried Dinners",
           "Grilled Dinners",
           "Kids Menu",
-          "Po'Boys",
           "Dessert",
           "Seafood Entrees",
           "Seafood Gumbo",
@@ -884,7 +899,12 @@
           243,
           244
         ],
-        "category_order": []
+        "category_order": [
+          "Blue Plate Specials",
+          "Crawfish Etouffee",
+          "Kids Menu",
+          "Combination Dinners"
+        ]
       },
       {
         "id": 6,
@@ -894,11 +914,6 @@
         "item_ids": [
           216,
           217,
-          218,
-          219,
-          220,
-          221,
-          222,
           234,
           245,
           246,
@@ -2036,5 +2051,6 @@
     "burger_menu_url": "https://www.doordash.com/store/joe-lees-seafood-kitchen-kemah-34630633/73238987/?pickup=true",
     "burger_prices_checked_date": "2026-12-03",
     "notes": "Prices and descriptions were transcribed from the printed menu image. Burger names, base prices, descriptions, and topping choices were taken from DoorDash on 2026-12-03. The two Cheeseburger bun variants are each priced at $9.59 per user confirmation. DoorDash prices may differ from in-store prices; verify all prices with the restaurant before publishing. The image lists party-menu items without prices, so they are not included."
-  }
+  },
+  "test_phrases": []
 }

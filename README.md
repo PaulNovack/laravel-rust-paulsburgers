@@ -92,6 +92,8 @@ Set `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD` of 12–72 bytes in the environm
 
 Each menu can choose 2–6 item columns; the default is 3. The Details tab controls menu text and tile sizing with Small, Normal, and Large presets; the selected sizes apply consistently to speech-only, clickable, and categorical menu pages. Small is useful for fitting more menu items on screen. The Screens tab also lets admins reorder categories separately for each screen; this order is shared by speech and clickable pages. Nona's dinner menu uses display 1 for the order panel and its first four categories, with the remaining categories on menu-only display 2.
 
+Assigned and rotating monitor displays flow item tiles from all assigned categories into one shared grid, with category labels shown on each tile and no more than five columns. At five columns, up to 15 tiles fit in three rows. This layout changes only visual placement; it does not change which screen items are assigned to.
+
 Use `speech_replacements` for phrase fragments that should be corrected anywhere in a transcript. Use `speech_phrase_replacements` for exact complete-transcript corrections; phrases are normalized before matching, and menu-specific corrections override global corrections with the same heard phrase. Menu-specific corrections are upserted by `menu:load`.
 
 In the admin menu editor, open **Customization groups**, edit or add a choice, and enable **Use quantity selector and voice quantity commands**. Set the minimum, maximum, and per-unit price there. Then open **Menu items** and assign that group to each item that offers the choice. Set the item's included amount in **Default toppings** (for example, `2 Beef Patties`). Save the menu to apply the configuration.
