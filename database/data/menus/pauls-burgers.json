@@ -32,9 +32,68 @@
     "Veggie Patty"
   ],
   "modifier_aliases": {
+    "Pepper Jack Cheese": [
+      "pepper jack",
+      "pepperjack",
+      "pepper jack cheese"
+    ],
+    "Chipotle Mayo": [
+      "chipotle mayo",
+      "chipotle mayonnaise"
+    ],
+    "Tomato": [
+      "tomato",
+      "tomatoes"
+    ],
+    "Caramelized Onions": [
+      "caramelized onion",
+      "caramelized onions"
+    ],
+    "Bacon": [
+      "bacon",
+      "crispy bacon"
+    ],
+    "Ranch Dressing": [
+      "ranch",
+      "ranch dressing"
+    ],
     "Swiss Cheese": [
       "swiss",
       "swiss cheese"
+    ],
+    "Mayo": [
+      "mayo",
+      "mayonnaise"
+    ],
+    "Jalapeños": [
+      "jalapeño",
+      "jalapeno",
+      "jalapenos",
+      "jalapeños"
+    ],
+    "Onion": [
+      "onion",
+      "onions",
+      "grilled onion",
+      "grilled onions"
+    ],
+    "American Cheese": [
+      "american",
+      "american cheese"
+    ],
+    "Blue Cheese Crumbles": [
+      "blue cheese",
+      "blue cheese crumbles",
+      "bleu cheese",
+      "bleu"
+    ],
+    "Cheddar Cheese": [
+      "cheddar",
+      "cheddar cheese",
+      "cheese",
+      "extra cheddar",
+      "cherry cheese",
+      "chedder cheese"
     ],
     "BBQ Sauce": [
       "bbq",
@@ -47,65 +106,6 @@
     "Pickles": [
       "pickle",
       "pickles"
-    ],
-    "Ranch Dressing": [
-      "ranch",
-      "ranch dressing"
-    ],
-    "Tomato": [
-      "tomato",
-      "tomatoes"
-    ],
-    "Onion": [
-      "onion",
-      "onions",
-      "grilled onion",
-      "grilled onions"
-    ],
-    "American Cheese": [
-      "american",
-      "american cheese"
-    ],
-    "Mayo": [
-      "mayo",
-      "mayonnaise"
-    ],
-    "Cheddar Cheese": [
-      "cheddar",
-      "cheddar cheese",
-      "cheese",
-      "extra cheddar",
-      "cherry cheese",
-      "chedder cheese"
-    ],
-    "Caramelized Onions": [
-      "caramelized onion",
-      "caramelized onions"
-    ],
-    "Chipotle Mayo": [
-      "chipotle mayo",
-      "chipotle mayonnaise"
-    ],
-    "Jalapeños": [
-      "jalapeño",
-      "jalapeno",
-      "jalapenos",
-      "jalapeños"
-    ],
-    "Blue Cheese Crumbles": [
-      "blue cheese",
-      "blue cheese crumbles",
-      "bleu cheese",
-      "bleu"
-    ],
-    "Pepper Jack Cheese": [
-      "pepper jack",
-      "pepperjack",
-      "pepper jack cheese"
-    ],
-    "Bacon": [
-      "bacon",
-      "crispy bacon"
     ]
   },
   "speech_replacements": [
@@ -234,8 +234,12 @@
           "max_quantity": 1
         },
         {
-          "name": "Jalopenos",
-          "aliases": [],
+          "name": "Jalapeño",
+          "aliases": [
+            "Jalapeno",
+            "jalopenos",
+            "Jalapeños"
+          ],
           "price_delta_cents": 0,
           "allow_multiple": false,
           "min_quantity": 0,
