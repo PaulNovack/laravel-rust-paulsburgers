@@ -62,6 +62,10 @@ struct MenuMenuSettings {
     accent_color: String,
     background_color: String,
     surface_color: String,
+    #[serde(default = "default_menu_text_color")]
+    category_text_color: String,
+    #[serde(default = "default_menu_text_color")]
+    item_name_text_color: String,
     layout: String,
     #[serde(default = "default_item_columns")]
     item_columns: i8,
@@ -196,6 +200,8 @@ async fn seed_menus(filter: Option<(&str, &str)>) -> laravel::Result<()> {
                     accent_color: menu_settings.map_or("#FFEDD5", |settings| &settings.accent_color),
                     background_color: menu_settings.map_or("#FAFAFA", |settings| &settings.background_color),
                     surface_color: menu_settings.map_or("#FFFFFF", |settings| &settings.surface_color),
+                    category_text_color: menu_settings.map_or("#18181B", |settings| &settings.category_text_color),
+                    item_name_text_color: menu_settings.map_or("#18181B", |settings| &settings.item_name_text_color),
                     layout: menu_settings.map_or("classic", |settings| &settings.layout),
                     item_columns: menu_settings.map_or(3, |settings| settings.item_columns),
                     customization_group_font_scale: menu_settings
@@ -212,6 +218,8 @@ async fn seed_menus(filter: Option<(&str, &str)>) -> laravel::Result<()> {
                     "accent_color",
                     "background_color",
                     "surface_color",
+                    "category_text_color",
+                    "item_name_text_color",
                     "layout",
                     "item_columns",
                     "customization_group_font_scale",
@@ -662,6 +670,10 @@ fn default_item_columns() -> i8 {
 
 fn default_customization_group_font_scale() -> String {
     "small".to_owned()
+}
+
+fn default_menu_text_color() -> String {
+    "#18181B".to_owned()
 }
 
 fn default_image_display_size() -> String {

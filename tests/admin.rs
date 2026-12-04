@@ -205,6 +205,8 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
         .await?
         .unwrap();
     assert_eq!(menu.customization_group_font_scale, "small");
+    assert_eq!(menu.category_text_color, "#18181B");
+    assert_eq!(menu.item_name_text_color, "#18181B");
     let edit_url = format!("/admin/restaurants/{restaurant_slug}/menus/{}/edit", menu.id);
 
     app.get(&edit_url).await.assert_redirect_to("/login");
@@ -252,6 +254,7 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
         },
         "display_settings": {
             "rotation_interval_seconds": 18,
+            "rotation_show_order": false,
             "displays": [
                 {
                     "id": 1,
@@ -278,6 +281,12 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
                     "show_order": false,
                     "categories": [],
                     "item_ids": []
+                },
+                {
+                    "id": 5,
+                    "show_order": false,
+                    "categories": [],
+                    "item_ids": []
                 }
             ]
         },
@@ -287,8 +296,10 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
             "accent_color": "#223344",
             "background_color": "#F0F0F0",
             "surface_color": "#FFFFFF",
+            "category_text_color": "#334455",
+            "item_name_text_color": "#445566",
             "layout": "classic",
-            "item_columns": 4,
+            "item_columns": 6,
             "speech_display_scale": "small",
             "customization_group_font_scale": "medium"
         },
@@ -360,13 +371,29 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
         .await
         .assert_redirect_back_with_errors(&["document.items.-1.image_display_size"]);
     let mut invalid_item_columns = document.clone();
-    invalid_item_columns["menu_settings"]["item_columns"] = json!(5);
+    invalid_item_columns["menu_settings"]["item_columns"] = json!(7);
     app.put(&edit_url)
         .acting_as(&admin)
         .from(&edit_url)
         .form([("document", invalid_item_columns.to_string().as_str())])
         .await
         .assert_redirect_back_with_errors(&["document.menu_settings.item_columns"]);
+    let mut invalid_category_text_color = document.clone();
+    invalid_category_text_color["menu_settings"]["category_text_color"] = json!("blue");
+    app.put(&edit_url)
+        .acting_as(&admin)
+        .from(&edit_url)
+        .form([("document", invalid_category_text_color.to_string().as_str())])
+        .await
+        .assert_redirect_back_with_errors(&["document.menu_settings.category_text_color"]);
+    let mut invalid_item_name_text_color = document.clone();
+    invalid_item_name_text_color["menu_settings"]["item_name_text_color"] = json!("blue");
+    app.put(&edit_url)
+        .acting_as(&admin)
+        .from(&edit_url)
+        .form([("document", invalid_item_name_text_color.to_string().as_str())])
+        .await
+        .assert_redirect_back_with_errors(&["document.menu_settings.item_name_text_color"]);
     let mut invalid_speech_display_scale = document.clone();
     invalid_speech_display_scale["menu_settings"]["speech_display_scale"] = json!("extra-small");
     app.put(&edit_url)
@@ -397,12 +424,25 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
         .await
         .assert_redirect_to(&edit_url);
     let saved_menu = Menu::query().filter(Menu::id.eq(menu.id)).first().await?.unwrap();
-    assert_eq!(saved_menu.item_columns, 4);
+    assert_eq!(saved_menu.item_columns, 6);
     assert_eq!(saved_menu.speech_display_scale, "small");
     assert_eq!(saved_menu.customization_group_font_scale, "medium");
+    assert_eq!(saved_menu.category_text_color, "#334455");
+    assert_eq!(saved_menu.item_name_text_color, "#445566");
+    assert_eq!(
+        saved_menu.display_settings.as_ref().unwrap()["displays"]
+            .as_array()
+            .unwrap()
+            .len(),
+        5
+    );
     assert_eq!(
         saved_menu.display_settings.as_ref().unwrap()["rotation_interval_seconds"],
         json!(18)
+    );
+    assert_eq!(
+        saved_menu.display_settings.as_ref().unwrap()["rotation_show_order"],
+        json!(false)
     );
     let saved_item = MenuItem::query()
         .filter(MenuItem::menu_id.eq(Some(menu.id)) & MenuItem::name.eq("Test Burger"))
@@ -419,9 +459,11 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
         .assert_inertia()
         .component("BurgerJoint")
         .scope("menu", |menu| {
-            menu.equals("item_columns", 4)
+            menu.equals("item_columns", 6)
                 .equals("speech_display_scale", "small")
                 .equals("customization_group_font_scale", "medium")
+                .equals("category_text_color", "#334455")
+                .equals("item_name_text_color", "#445566")
                 .etc()
         });
     let mut renamed_category: serde_json::Value = serde_json::from_slice(&std::fs::read(&_remove_source.0)?)?;
@@ -439,12 +481,31 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
         .await
         .assert_redirect_to(&edit_url);
 
-    let mut too_many_screens = document.clone();
+    let mut ten_screens: serde_json::Value = serde_json::from_slice(&std::fs::read(&_remove_source.0)?)?;
+    for id in 6..=10 {
+        ten_screens["display_settings"]["displays"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({
+                "id": id,
+                "show_order": false,
+                "categories": [],
+                "item_ids": []
+            }));
+    }
+    let ten_screens = ten_screens.to_string();
+    app.put(&edit_url)
+        .acting_as(&admin)
+        .form([("document", ten_screens.as_str())])
+        .await
+        .assert_redirect_to(&edit_url);
+
+    let mut too_many_screens: serde_json::Value = serde_json::from_str(&ten_screens)?;
     too_many_screens["display_settings"]["displays"]
         .as_array_mut()
         .unwrap()
         .push(json!({
-            "id": 5,
+            "id": 11,
             "show_order": false,
             "categories": [],
             "item_ids": []
@@ -508,8 +569,13 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
         .component("BurgerJoint")
         .equals("displayOnly", true)
         .equals("categoryOrder", json!(["Burgers", "Desserts"]))
-        .has_count("menuItems", 1)
-        .each("menuItems", |displayed_item| displayed_item.equals("id", item.id).etc());
+        .has_count("menuItems", 3);
+    app.get(format!("/restaurants/{restaurant_slug}/menus/{menu_slug}/display/3"))
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("BurgerJoint")
+        .has_count("menuItems", 0);
     app.get(format!("/restaurants/{restaurant_slug}/menus/{menu_slug}/speakorder"))
         .await
         .assert_ok()
@@ -534,7 +600,7 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
         menu_after_categorical_update.display_settings.as_ref().unwrap()["displays"][1]["show_order"],
         json!(true)
     );
-    assert_eq!(menu_after_categorical_update.item_columns, 4);
+    assert_eq!(menu_after_categorical_update.item_columns, 6);
 
     app.assert_database_has("menu_modifiers", json!({ "menu_id": menu.id, "name": "Ranch" }))
         .await;
@@ -546,6 +612,8 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
             "id": menu.id,
             "name": "Lunch Menu",
             "primary_color": "#112233",
+            "category_text_color": "#334455",
+            "item_name_text_color": "#445566",
         }),
     )
     .await;
@@ -571,6 +639,38 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
         .attach("image", Attachment::fake_image("dish.png", 800, 400))
         .await
         .assert_redirect_to(&edit_url);
+    let mut document: serde_json::Value = serde_json::from_slice(&std::fs::read(&_remove_source.0)?)?;
+    document["items"]["999999"] = json!({
+        "id": 999999,
+        "name": "Stale menu item",
+        "type": "food",
+        "category": "Legacy",
+        "price": 0.0,
+    });
+    std::fs::write(&_remove_source.0, serde_json::to_vec_pretty(&document)?)?;
+    let webp = image::DynamicImage::ImageRgb8(image::RgbImage::from_pixel(512, 512, image::Rgb([0, 128, 255])));
+    let mut webp_bytes = std::io::Cursor::new(Vec::new());
+    webp.write_to(&mut webp_bytes, image::ImageFormat::WebP)?;
+    let webp_bytes = webp_bytes.into_inner();
+    assert!(webp_bytes.len() < 100 * 1024);
+    app.post(&upload_url)
+        .acting_as(&admin)
+        .attach("image", Attachment::from_data(webp_bytes, "dish.webp"))
+        .await
+        .assert_redirect_to(&edit_url);
+    let webp_item = MenuItem::query()
+        .filter(MenuItem::id.eq(item.id))
+        .first()
+        .await?
+        .unwrap();
+    let webp_filename = webp_item.image_filename.as_deref().unwrap();
+    assert!(webp_filename.ends_with(".webp"));
+    let webp_path = format!("restaurants/{restaurant_slug}/menu-items/{webp_filename}");
+    public_disk.assert_exists(&webp_path).await;
+    let webp_bytes = storage::disk("public")?.get(&webp_path).await?;
+    let resized_webp = image::load_from_memory(webp_bytes.as_ref())?;
+    assert_eq!(resized_webp.width(), 640);
+    assert_eq!(resized_webp.height(), 640);
     let avif = image::DynamicImage::ImageRgb8(image::RgbImage::from_pixel(800, 400, image::Rgb([255, 0, 0])));
     let mut avif_bytes = std::io::Cursor::new(Vec::new());
     avif.write_to(&mut avif_bytes, image::ImageFormat::Avif)?;
@@ -587,6 +687,7 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
         .unwrap();
     let filename = item.image_filename.as_deref().unwrap();
     assert!(filename.ends_with(".webp"));
+    assert_eq!(item.image_display_size, "212px");
     let image_path = format!("restaurants/{restaurant_slug}/menu-items/{filename}");
     public_disk.assert_exists(&image_path).await;
     let image_bytes = storage::disk("public")?.get(&image_path).await?;
@@ -598,15 +699,9 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
         .assert_ok()
         .assert_inertia()
         .component("BurgerJoint")
-        .each("menuItems", |displayed_item| {
-            displayed_item
-                .equals("id", item.id)
-                .equals("image_filename", filename)
-                .equals("image_display_size", "212px")
-                .etc()
-        });
+        .has_count("menuItems", 3);
 
-    let saved: serde_json::Value = serde_json::from_slice(&std::fs::read(&_remove_source.0)?)?;
+    let mut saved: serde_json::Value = serde_json::from_slice(&std::fs::read(&_remove_source.0)?)?;
     assert_eq!(saved["items"][item.id.to_string()]["price"], 12.5);
     assert_eq!(saved["items"][item.id.to_string()]["category"], "Edited Burgers");
     assert_eq!(
@@ -624,6 +719,42 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
         json!(["burger-toppings"])
     );
     assert_eq!(saved["test_phrases"][0]["phrase"], "Add a test burger.");
+
+    let mut unrecognized_item_id = saved.clone();
+    unrecognized_item_id["items"]["888888"] = json!({
+        "id": 888888,
+        "name": "Unrecognized item",
+        "type": "food",
+        "category": "Legacy",
+        "price": 0.0,
+    });
+    let unrecognized_document = unrecognized_item_id.to_string();
+    app.put(&edit_url)
+        .acting_as(&admin)
+        .from(&edit_url)
+        .form([("document", unrecognized_document.as_str())])
+        .await
+        .assert_redirect_back_with_errors(&["document.items.888888.id"]);
+
+    saved["items"][item.id.to_string()]["image_display_size"] = json!("64px");
+    let updated_document = saved.to_string();
+    app.put(&edit_url)
+        .acting_as(&admin)
+        .form([("document", updated_document.as_str())])
+        .await
+        .assert_redirect_to(&edit_url);
+
+    let saved: serde_json::Value = serde_json::from_slice(&std::fs::read(&_remove_source.0)?)?;
+    assert_eq!(saved["items"][item.id.to_string()]["image_display_size"], "64px");
+    assert!(saved["items"].get("999999").is_none());
+    let stale_item = MenuItem::query()
+        .filter(MenuItem::menu_id.eq(Some(menu.id)) & MenuItem::name.eq("Stale menu item"))
+        .first()
+        .await?
+        .unwrap();
+    assert_ne!(stale_item.id, 999999);
+    app.assert_database_has("menu_items", json!({ "id": item.id, "image_display_size": "64px" }))
+        .await;
 
     Ok(())
 }
@@ -731,6 +862,91 @@ async fn admins_can_open_joe_lee_menu_editor(app: Application) -> laravel::Resul
                         })
                     })
         });
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn admins_can_upload_webp_to_a_seeded_menu_item(app: Application) -> laravel::Result<()> {
+    let admin = admin_user().await?;
+    let public_disk = storage::fake("public")?;
+    app.seed(app::seeders::menu).await;
+
+    let mut restaurant = Restaurant::query()
+        .filter(Restaurant::slug.eq("joes-seafood"))
+        .first()
+        .await?
+        .unwrap();
+    let mut menu = Menu::query()
+        .filter(Menu::restaurant_id.eq(restaurant.id) & Menu::slug.eq("dinner-menu"))
+        .first()
+        .await?
+        .unwrap();
+    let item = MenuItem::query().filter(MenuItem::id.eq(245)).first().await?.unwrap();
+    assert_eq!(item.menu_id, Some(menu.id));
+
+    let restaurant_slug = format!("joes-seafood-upload-test-{}", std::process::id());
+    let menu_slug = "dinner-menu-upload-test";
+    let original_source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("database/data/menus")
+        .join("admin-joes-seafood-dinner-menu.json");
+    let mut document: serde_json::Value = serde_json::from_slice(&std::fs::read(original_source)?)?;
+    document["restaurant_slug"] = serde_json::json!(restaurant_slug);
+    document["menu_slug"] = serde_json::json!(menu_slug);
+    let source_path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("database/data/menus")
+        .join(format!("admin-{restaurant_slug}-{menu_slug}.json"));
+    let _remove_source = RemoveMenuJson(source_path.clone());
+    std::fs::write(&source_path, serde_json::to_vec_pretty(&document)?)?;
+
+    update!(restaurant {
+        slug: restaurant_slug.clone()
+    })
+    .await?;
+    update!(menu { slug: menu_slug }).await?;
+
+    let image = image::DynamicImage::ImageRgb8(image::RgbImage::from_pixel(512, 512, image::Rgb([0, 128, 255])));
+    let mut image_bytes = std::io::Cursor::new(Vec::new());
+    image.write_to(&mut image_bytes, image::ImageFormat::WebP)?;
+    let image_bytes = image_bytes.into_inner();
+    assert!(image_bytes.len() < 100 * 1024);
+
+    let edit_url = format!("/admin/restaurants/{restaurant_slug}/menus/{}/edit", menu.id);
+    app.post(format!("{edit_url}/items/{}/image", item.id))
+        .acting_as(&admin)
+        .attach("image", Attachment::from_data(image_bytes, "dish.webp"))
+        .await
+        .assert_redirect_to(&edit_url);
+
+    let item = MenuItem::query()
+        .filter(MenuItem::id.eq(item.id))
+        .first()
+        .await?
+        .unwrap();
+    let filename = item.image_filename.as_deref().unwrap();
+    assert!(filename.ends_with(".webp"));
+    assert_eq!(item.image_display_size, "212px");
+    let image_path = format!("restaurants/{restaurant_slug}/menu-items/{filename}");
+    public_disk.assert_exists(&image_path).await;
+    let uploaded_image = storage::disk("public")?.get(&image_path).await?;
+    let uploaded_image = image::load_from_memory(uploaded_image.as_ref())?;
+    assert_eq!(uploaded_image.width(), 640);
+    assert_eq!(uploaded_image.height(), 640);
+
+    let mut document: serde_json::Value = serde_json::from_slice(&std::fs::read(&source_path)?)?;
+    document["items"]["245"]["image_display_size"] = json!("128px");
+    let document = document.to_string();
+    app.put(&edit_url)
+        .acting_as(&admin)
+        .form([("document", document.as_str())])
+        .await
+        .assert_redirect_to(&edit_url);
+    let item = MenuItem::query()
+        .filter(MenuItem::id.eq(item.id))
+        .first()
+        .await?
+        .unwrap();
+    assert_eq!(item.image_display_size, "128px");
 
     Ok(())
 }

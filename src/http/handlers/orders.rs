@@ -161,8 +161,9 @@ pub async fn show_rotating_display(
     let mut settings = ordering::menu_display_settings(&context.menu)?.or_abort(404)?;
     settings.displays.first().or_abort(404)?;
     settings.displays.sort_by_key(|display| display.id);
+    let speech_only = settings.rotation_show_order;
 
-    page(session, context, "order", true, None, speech, Some(settings)).await
+    page(session, context, "order", speech_only, None, speech, Some(settings)).await
 }
 
 pub async fn show_list(
@@ -205,15 +206,19 @@ async fn page(
     rotation_settings: Option<ordering::MenuDisplaySettings>,
 ) -> laravel::Result<Page> {
     let rotation_mode = rotation_settings.is_some();
+    let rotation_show_order = rotation_settings
+        .as_ref()
+        .is_some_and(|settings| settings.rotation_show_order);
     let categorical = display
         .as_ref()
         .is_some_and(|display| display.mode == MenuDisplayMode::Categorical);
-    let display_only = !categorical && display.as_ref().is_some_and(|display| !display.show_order);
+    let display_only = !categorical
+        && (display.as_ref().is_some_and(|display| !display.show_order) || (rotation_mode && !rotation_show_order));
     let display_id = display.as_ref().map_or(1, |display| display.id);
-    let show_order_panel = if speech_only {
+    let show_order_panel = if rotation_mode {
+        rotation_show_order
+    } else if speech_only {
         true
-    } else if rotation_mode {
-        false
     } else {
         ordering::order_display_id(&context.menu)?.is_some_and(|id| id == display_id)
     };

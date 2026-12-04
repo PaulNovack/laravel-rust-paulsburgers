@@ -1,4 +1,5 @@
 use laravel::db::{self, values};
+use laravel::model::update;
 use laravel::numeric::Decimal;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -125,6 +126,10 @@ pub struct MenuSettings {
     pub accent_color: String,
     pub background_color: String,
     pub surface_color: String,
+    #[serde(default = "default_menu_text_color")]
+    pub category_text_color: String,
+    #[serde(default = "default_menu_text_color")]
+    pub item_name_text_color: String,
     pub layout: String,
     #[serde(default = "default_item_columns")]
     pub item_columns: i8,
@@ -170,6 +175,8 @@ pub fn document(restaurant: &Restaurant, menu: &Menu) -> laravel::Result<MenuDoc
         accent_color: menu.accent_color.clone(),
         background_color: menu.background_color.clone(),
         surface_color: menu.surface_color.clone(),
+        category_text_color: menu.category_text_color.clone(),
+        item_name_text_color: menu.item_name_text_color.clone(),
         layout: menu.layout.clone(),
         item_columns: menu.item_columns,
         speech_display_scale: menu.speech_display_scale.clone(),
@@ -180,8 +187,69 @@ pub fn document(restaurant: &Restaurant, menu: &Menu) -> laravel::Result<MenuDoc
     Ok(document)
 }
 
+pub async fn update_item_image(
+    restaurant: &Restaurant,
+    menu: &Menu,
+    mut menu_item: MenuItem,
+    filename: &str,
+) -> laravel::Result<Option<String>> {
+    if menu_item.menu_id != Some(menu.id) {
+        return Err(laravel::abort(404));
+    }
+    if !crate::services::menu_item_images::is_valid_filename(filename) {
+        return Err(std::io::Error::other("The generated image filename is invalid.").into());
+    }
+
+    let mut document = document(restaurant, menu)?;
+    let item_document = document
+        .items
+        .get_mut(&menu_item.id.to_string())
+        .ok_or(laravel::abort(404))?;
+    let old_filename = item_document.image_filename.replace(filename.to_owned());
+    let image_display_size = if item_document.image_display_size == "off" {
+        "64px".to_owned()
+    } else {
+        item_document.image_display_size.clone()
+    };
+    item_document.image_display_size = image_display_size.clone();
+    let source = source_path(restaurant, menu)?;
+    let previous_contents = source.exists().then(|| fs::read(&source)).transpose()?;
+    let contents = serde_json::to_vec_pretty(&document)?;
+    write_atomically(&source, &contents)?;
+
+    if let Err(error) = update!(menu_item {
+        image_filename: Some(filename.to_owned()),
+        image_display_size
+    })
+    .await
+    {
+        let rollback = restore_source(&source, previous_contents);
+        return match rollback {
+            Ok(()) => Err(error),
+            Err(rollback_error) => Err(std::io::Error::other(format!(
+                "Could not save the image metadata ({error}) or restore {} ({rollback_error}).",
+                source.display()
+            ))
+            .into()),
+        };
+    }
+
+    Ok(old_filename)
+}
+
 pub async fn save(restaurant: &Restaurant, menu: &Menu, mut document: MenuDocument) -> laravel::Result<()> {
     migrate_customization_groups(&mut document);
+    let source = source_path(restaurant, menu)?;
+    let previous_contents = source.exists().then(|| fs::read(&source)).transpose()?;
+    let source_item_ids = match previous_contents.as_deref() {
+        Some(contents) => serde_json::from_slice::<MenuDocument>(contents)?
+            .items
+            .values()
+            .map(|item| item.id)
+            .collect(),
+        None => HashSet::new(),
+    };
+
     if let Some(settings) = &mut document.display_settings {
         let categorical_display_id = settings
             .displays
@@ -223,8 +291,15 @@ pub async fn save(restaurant: &Restaurant, menu: &Menu, mut document: MenuDocume
         .map(|item| (item.id, item.item_number))
         .collect::<HashMap<_, _>>();
     let mut next_item_number = item_numbers.values().copied().max().unwrap_or(0);
+    let stale_item_ids = document
+        .items
+        .values()
+        .filter_map(|item| {
+            (item.id > 0 && !existing_ids.contains(&item.id) && source_item_ids.contains(&item.id)).then_some(item.id)
+        })
+        .collect::<HashSet<_>>();
 
-    validate(&document, restaurant, menu, &existing_ids)?;
+    validate(&document, restaurant, menu, &existing_ids, &stale_item_ids)?;
     if Menu::query()
         .filter(Menu::restaurant_id.eq(restaurant.id) & Menu::slug.eq(&document.menu_slug))
         .get()
@@ -244,7 +319,7 @@ pub async fn save(restaurant: &Restaurant, menu: &Menu, mut document: MenuDocume
     let mut normalized_items = BTreeMap::new();
     let mut normalized_item_ids = HashMap::new();
     for (_, mut item) in std::mem::take(&mut document.items) {
-        if item.id <= 0 {
+        if item.id <= 0 || stale_item_ids.contains(&item.id) {
             let temporary_id = item.id;
             next_id += 1;
             next_item_number += 1;
@@ -255,8 +330,17 @@ pub async fn save(restaurant: &Restaurant, menu: &Menu, mut document: MenuDocume
         normalized_items.insert(item.id.to_string(), item);
     }
     document.items = normalized_items;
+    let new_item_ids = normalized_item_ids
+        .iter()
+        .filter_map(|(temporary_id, item_id)| (*temporary_id <= 0).then_some(*item_id))
+        .collect::<HashSet<_>>();
+    let item_categories = document
+        .items
+        .values()
+        .map(|item| (item.id, item.category.clone()))
+        .collect::<HashMap<_, _>>();
     if let Some(settings) = &mut document.display_settings {
-        let item_ids = document.items.values().map(|item| item.id).collect::<HashSet<_>>();
+        let item_ids = item_categories.keys().copied().collect::<HashSet<_>>();
         for display in &mut settings.displays {
             if let Some(display_item_ids) = &mut display.item_ids {
                 for item_id in display_item_ids.iter_mut() {
@@ -265,21 +349,25 @@ pub async fn save(restaurant: &Restaurant, menu: &Menu, mut document: MenuDocume
                     }
                 }
                 display_item_ids.retain(|item_id| item_ids.contains(item_id));
+                let displayed_categories = display_item_ids
+                    .iter()
+                    .filter_map(|item_id| item_categories.get(item_id))
+                    .cloned()
+                    .collect::<HashSet<_>>();
+                display_item_ids.extend(document.items.values().filter_map(|item| {
+                    (new_item_ids.contains(&item.id) && displayed_categories.contains(&item.category))
+                        .then_some(item.id)
+                }));
                 display_item_ids.sort_unstable();
                 display_item_ids.dedup();
             }
         }
     }
-    let source = source_path(restaurant, menu)?;
-    let previous_contents = source.exists().then(|| fs::read(&source)).transpose()?;
     let contents = serde_json::to_vec_pretty(&document)?;
     write_atomically(&source, &contents)?;
 
     if let Err(error) = sync_database(restaurant, menu, &document, &item_numbers).await {
-        let rollback = match previous_contents {
-            Some(contents) => write_atomically(&source, &contents),
-            None => fs::remove_file(&source),
-        };
+        let rollback = restore_source(&source, previous_contents);
         return match rollback {
             Ok(()) => Err(error),
             Err(rollback_error) => Err(std::io::Error::other(format!(
@@ -382,6 +470,7 @@ fn validate(
     restaurant: &Restaurant,
     menu: &Menu,
     existing_ids: &std::collections::HashSet<i64>,
+    stale_item_ids: &HashSet<i64>,
 ) -> laravel::Result<()> {
     let mut errors = laravel::validation::InvalidInput::new();
     if document.restaurant_slug != restaurant.slug {
@@ -510,10 +599,10 @@ fn validate(
                 "The screen rotation interval must be between 1 and 300 seconds.",
             );
         }
-        if settings.displays.len() > 4 {
+        if settings.displays.len() > 10 {
             errors.add(
                 "document.display_settings.displays",
-                "A menu can have at most 4 screens.",
+                "A menu can have at most 10 screens.",
             );
         }
         let mut display_ids = HashSet::new();
@@ -628,6 +717,8 @@ fn validate(
             ("accent_color", settings.accent_color.as_str()),
             ("background_color", settings.background_color.as_str()),
             ("surface_color", settings.surface_color.as_str()),
+            ("category_text_color", settings.category_text_color.as_str()),
+            ("item_name_text_color", settings.item_name_text_color.as_str()),
         ] {
             if color.len() != 7
                 || !color.starts_with('#')
@@ -645,10 +736,10 @@ fn validate(
                 "Enter a layout name of at most 100 characters.",
             );
         }
-        if !(2..=4).contains(&settings.item_columns) {
+        if !(2..=6).contains(&settings.item_columns) {
             errors.add(
                 "document.menu_settings.item_columns",
-                "Choose between 2 and 4 item columns.",
+                "Choose between 2 and 6 item columns.",
             );
         }
         if !matches!(settings.speech_display_scale.as_str(), "small" | "normal" | "large") {
@@ -673,7 +764,7 @@ fn validate(
         if key != &item.id.to_string() {
             errors.add(format!("document.items.{key}.id"), "The item ID must match its key.");
         }
-        if item.id > 0 && !existing_ids.contains(&item.id) {
+        if item.id > 0 && !existing_ids.contains(&item.id) && !stale_item_ids.contains(&item.id) {
             errors.add(
                 format!("document.items.{key}.id"),
                 "An item ID cannot be changed or moved from another menu.",
@@ -833,6 +924,8 @@ async fn sync_database(
                 accent_color: menu_settings.accent_color.clone(),
                 background_color: menu_settings.background_color.clone(),
                 surface_color: menu_settings.surface_color.clone(),
+                category_text_color: menu_settings.category_text_color.clone(),
+                item_name_text_color: menu_settings.item_name_text_color.clone(),
                 layout: menu_settings.layout.clone(),
                 item_columns: menu_settings.item_columns,
                 speech_display_scale: menu_settings.speech_display_scale.clone(),
@@ -1065,6 +1158,13 @@ fn write_atomically(path: &Path, contents: &[u8]) -> std::io::Result<()> {
     Ok(())
 }
 
+fn restore_source(path: &Path, previous_contents: Option<Vec<u8>>) -> std::io::Result<()> {
+    match previous_contents {
+        Some(contents) => write_atomically(path, &contents),
+        None => fs::remove_file(path),
+    }
+}
+
 fn remap_item_alias(alias: String, item_id: i64, item_number: i64) -> String {
     if alias == format!("number {item_id}") {
         return format!("number {item_number}");
@@ -1117,6 +1217,10 @@ fn default_speech_display_scale() -> String {
 
 fn default_customization_group_font_scale() -> String {
     "small".to_owned()
+}
+
+fn default_menu_text_color() -> String {
+    "#18181B".to_owned()
 }
 
 fn default_image_display_size() -> String {

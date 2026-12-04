@@ -89,19 +89,15 @@ pub async fn upload_item_image(
     disk.make_directory(&directory).await?;
     disk.put(&image_path, image_bytes).await?;
 
-    let mut document = menu_data::document(&restaurant, &menu)?;
-    let item_document = document
-        .items
-        .get_mut(&menu_item.id.to_string())
-        .ok_or(laravel::abort(404))?;
-    let old_filename = item_document.image_filename.replace(filename);
-
-    if let Err(error) = menu_data::save(&restaurant, &menu, document).await {
-        if let Err(cleanup_error) = disk.delete(&image_path).await {
-            tracing::error!(%cleanup_error, %image_path, "Could not remove an image after its menu update failed");
+    let old_filename = match menu_data::update_item_image(&restaurant, &menu, menu_item, &filename).await {
+        Ok(old_filename) => old_filename,
+        Err(error) => {
+            if let Err(cleanup_error) = disk.delete(&image_path).await {
+                tracing::error!(%cleanup_error, %image_path, "Could not remove an image after its menu update failed");
+            }
+            return Err(error);
         }
-        return Err(error);
-    }
+    };
 
     if let Some(old_filename) = old_filename.filter(|old_filename| menu_item_images::is_valid_filename(old_filename)) {
         let old_path = menu_item_images::storage_path(&restaurant.slug, &old_filename);

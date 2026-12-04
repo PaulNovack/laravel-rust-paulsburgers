@@ -90,6 +90,8 @@ interface Props {
         accent_color: string;
         background_color: string;
         surface_color: string;
+        category_text_color: string;
+        item_name_text_color: string;
         layout: string;
         item_columns: number;
         speech_display_scale: MenuDisplayScale;
@@ -131,6 +133,8 @@ type MenuTheme = CSSProperties & {
     '--menu-accent': string;
     '--menu-background': string;
     '--menu-surface': string;
+    '--menu-category-text': string;
+    '--menu-item-name-text': string;
 };
 
 function menuItemImageUrl(restaurantSlug: string, filename: string) {
@@ -181,6 +185,7 @@ export default function BurgerJoint({
     const [pageHeaderVisible, setPageHeaderVisible] = useState(!speechOnly && !displayOnly);
     const [recording, setRecording] = useState(false);
     const [error, setError] = useState('');
+    const [rotationRefreshError, setRotationRefreshError] = useState('');
     const [orderNotice, setOrderNotice] = useState('');
     const [customizingItem, setCustomizingItem] = useState<MenuItem | null>(null);
     const [customizationSelections, setCustomizationSelections] = useState<Record<string, string[]>>({});
@@ -189,6 +194,8 @@ export default function BurgerJoint({
     const [otherCustomizationAdditions, setOtherCustomizationAdditions] = useState<string[]>([]);
     const [selectedCategory, setSelectedCategory] = useState('');
     const [rotationIndex, setRotationIndex] = useState(0);
+    const rotationIndexRef = useRef(0);
+    const rotationRefreshInProgressRef = useRef(false);
     const defaultCustomizations = customizingItem ? defaultCustomizationSelections(customizingItem) : {};
     const defaultQuantityValues = customizingItem
         ? defaultCustomizationQuantities(customizingItem.toppings, customizingItem.customization_groups ?? [])
@@ -235,6 +242,8 @@ export default function BurgerJoint({
         '--menu-accent': safeColor(menu.accent_color, '#FFEDD5'),
         '--menu-background': safeColor(menu.background_color, '#FAFAFA'),
         '--menu-surface': safeColor(menu.surface_color, '#FFFFFF'),
+        '--menu-category-text': safeColor(menu.category_text_color, '#18181B'),
+        '--menu-item-name-text': safeColor(menu.item_name_text_color, '#18181B'),
     };
     const rotationDisplay = rotationMode ? rotationDisplays[rotationIndex] : undefined;
     const visibleMenuItems = rotationDisplay
@@ -298,11 +307,29 @@ export default function BurgerJoint({
     );
 
     useEffect(() => {
-        if (!rotationMode || rotationDisplays.length < 2 || customizingItem) return;
+        if (!rotationMode || rotationDisplays.length === 0 || customizingItem) return;
 
         const timer = window.setInterval(
             () => {
-                setRotationIndex((index) => (index + 1) % rotationDisplays.length);
+                const nextIndex = (rotationIndexRef.current + 1) % rotationDisplays.length;
+                rotationIndexRef.current = nextIndex;
+                setRotationIndex(nextIndex);
+
+                if (nextIndex !== 0 || rotationRefreshInProgressRef.current) return;
+
+                rotationRefreshInProgressRef.current = true;
+                setRotationRefreshError('');
+                router.reload({
+                    onError: () => setRotationRefreshError('The menu refresh was rejected by the server.'),
+                    onHttpException: (response) =>
+                        setRotationRefreshError(`The menu refresh failed with HTTP ${response.status}.`),
+                    onNetworkError: (refreshError) =>
+                        setRotationRefreshError(`The menu refresh failed: ${refreshError.message}`),
+                    onSuccess: () => setRotationRefreshError(''),
+                    onFinish: () => {
+                        rotationRefreshInProgressRef.current = false;
+                    },
+                });
             },
             Math.max(1, rotationIntervalSeconds) * 1000,
         );
@@ -1179,8 +1206,13 @@ export default function BurgerJoint({
             data-display-mode={rotationMode ? 'rotation' : speechOnly ? 'speech' : displayOnly ? 'menu' : 'touch'}
             data-rotation-screen={rotationDisplay?.id}
             style={theme}
-            className={`bj-menu-theme flex min-h-screen w-full flex-col ${pageHeaderVisible && !speechOnly ? 'gap-4' : 'gap-1'} overflow-x-hidden px-3 py-3 text-zinc-900 sm:px-4 lg:h-dvh lg:min-h-0 lg:overflow-hidden ${pageHeaderVisible && !speechOnly && layout === 'compact' ? 'lg:gap-3' : ''}`}
+            className={`bj-menu-theme relative flex min-h-screen w-full flex-col ${pageHeaderVisible && !speechOnly ? 'gap-4' : 'gap-1'} overflow-x-hidden px-3 py-3 text-zinc-900 sm:px-4 ${rotationMode ? 'pt-6' : ''} lg:h-dvh lg:min-h-0 lg:overflow-hidden ${pageHeaderVisible && !speechOnly && layout === 'compact' ? 'lg:gap-3' : ''}`}
         >
+            {rotationMode && rotationDisplay && (
+                <span className="pointer-events-none absolute right-3 top-2 z-10 rounded bg-white/70 px-1 py-0.5 text-[10px] leading-none text-zinc-700">
+                    Screen {rotationDisplay.id}
+                </span>
+            )}
             {!speechOnly && !displayOnly && (
                 <div className={`flex shrink-0 ${pageHeaderVisible ? 'items-center gap-3' : 'h-8 justify-end'}`}>
                     <header
@@ -1250,6 +1282,11 @@ export default function BurgerJoint({
             {error && !displayOnly && (
                 <p role="alert" className="shrink-0 rounded-lg bg-red-50 p-3 text-red-800">
                     {error}
+                </p>
+            )}
+            {rotationMode && rotationRefreshError && (
+                <p role="alert" className="shrink-0 rounded-lg bg-red-50 p-3 text-red-800">
+                    {rotationRefreshError}
                 </p>
             )}
 
@@ -1571,106 +1608,117 @@ export default function BurgerJoint({
                             </div>
                         </nav>
                     )}
-                    <div className="space-y-1">
-                        {menuSections.map(({ key, title, groups }) => (
-                            <section key={key} className={displayOnly ? 'bj-menu-category mb-1' : undefined}>
-                                <h3
-                                    className={`bj-theme-divider mb-1 border-b pb-0.5 font-semibold capitalize leading-4 ${usesDisplaySizing ? displaySizing.categoryHeading : displayOnly ? 'text-base' : 'text-xs'}`}
-                                >
-                                    {title}
-                                </h3>
-                                <ul className={`grid gap-0.5 ${itemColumns}`}>
-                                    {groups.map((group) => {
-                                        const imageItem = group.items.find(
-                                            (item) => item.image_filename && item.image_display_size !== 'off',
-                                        );
+                    <div className={`grid gap-1 ${itemColumns}`}>
+                        {menuSections.map(({ key, title, groups }) => {
+                            const sectionGrid = menuSectionGridClass(
+                                groups.length,
+                                menu.item_columns,
+                                usesSpeechLayout,
+                            );
 
-                                        return (
-                                            <li
-                                                key={group.key}
-                                                className={`bj-theme-border bj-theme-surface flex h-full min-w-0 flex-col rounded-lg border ${displayOnly && !rotationMode ? 'p-0.5' : usesDisplaySizing ? displaySizing.tilePadding : 'p-1'}`}
-                                            >
-                                                {imageItem?.image_filename && (
-                                                    <img
-                                                        src={menuItemImageUrl(
-                                                            restaurant.slug,
-                                                            imageItem.image_filename,
-                                                        )}
-                                                        alt={group.name}
-                                                        loading="lazy"
-                                                        decoding="async"
-                                                        style={{
-                                                            width: imageItem.image_display_size,
-                                                            height: imageItem.image_display_size,
-                                                        }}
-                                                        className="mb-1 max-w-full self-center rounded object-cover"
-                                                    />
-                                                )}
-                                                <p
-                                                    className={`bj-menu-item-name break-words font-medium ${usesDisplaySizing ? displaySizing.itemName : displayOnly ? 'text-sm' : 'text-xs'}`}
-                                                    title={group.name}
+                            return (
+                                <section
+                                    key={key}
+                                    className={`${sectionGrid.span} min-w-0 ${displayOnly ? 'bj-menu-category' : ''}`}
+                                >
+                                    <h3
+                                        className={`bj-menu-category-heading bj-theme-divider mb-1 border-b pb-0.5 font-semibold capitalize leading-5 ${usesDisplaySizing ? displaySizing.categoryHeading : displayOnly ? 'text-base' : 'text-xs'}`}
+                                    >
+                                        {title}
+                                    </h3>
+                                    <ul className={`grid gap-0.5 ${sectionGrid.columns}`}>
+                                        {groups.map((group) => {
+                                            const imageItem = group.items.find(
+                                                (item) => item.image_filename && item.image_display_size !== 'off',
+                                            );
+
+                                            return (
+                                                <li
+                                                    key={group.key}
+                                                    className={`bj-theme-border bj-theme-surface flex h-full min-w-0 flex-col rounded-lg border ${displayOnly && !rotationMode ? 'p-0.5' : usesDisplaySizing ? displaySizing.tilePadding : 'p-1'}`}
                                                 >
-                                                    {group.name}
-                                                </p>
-                                                {group.details && (
-                                                    <p
-                                                        className={`bj-menu-item-details break-words text-zinc-600 ${usesDisplaySizing ? displaySizing.itemDetails : displayOnly ? 'text-xs leading-4' : 'text-[10px] leading-3'}`}
-                                                        title={group.details}
-                                                    >
-                                                        {group.details}
-                                                    </p>
-                                                )}
-                                                <div
-                                                    className={`mt-auto flex gap-1 pt-1 ${usesSpeechLayout ? 'flex-col' : 'flex-wrap'}`}
-                                                >
-                                                    {group.items.map((item) =>
-                                                        activeTab === 'order' &&
-                                                        !displayOnly &&
-                                                        (!speechOnly || item.customization_groups?.length) ? (
-                                                            <button
-                                                                key={item.id}
-                                                                type="button"
-                                                                disabled={busy}
-                                                                onClick={() =>
-                                                                    item.customization_groups?.length
-                                                                        ? customizeItem(item)
-                                                                        : void sendOrder(`add #${item.item_number}`)
-                                                                }
-                                                                aria-label={`${item.customization_groups?.length ? 'Customize' : 'Add'} #${item.item_number} ${item.size ? `${item.size} ` : ''}${group.name}`}
-                                                                title={`${item.customization_groups?.length ? 'Customize' : 'Add'} #${item.item_number} ${item.size ? `${item.size} ` : ''}${group.name}`}
-                                                                className={`bj-menu-item-label bj-theme-accent flex min-h-8 min-w-14 items-center justify-between gap-1 rounded-md px-1 py-0.5 font-semibold disabled:opacity-50 ${usesSpeechLayout ? 'w-full' : 'flex-1'} ${usesDisplaySizing ? displaySizing.itemOptions : 'text-[10px] leading-3'}`}
-                                                            >
-                                                                <span className="min-w-0">
-                                                                    #{item.item_number}
-                                                                    {item.size ? ` ${item.size}` : ''}
-                                                                </span>
-                                                                <span className="shrink-0">
-                                                                    {money(Number(item.price))}
-                                                                </span>
-                                                            </button>
-                                                        ) : (
-                                                            <span
-                                                                key={item.id}
-                                                                title={`${item.size ? `${item.size} ` : ''}${money(Number(item.price))}`}
-                                                                className={`bj-menu-item-label bj-theme-accent flex min-h-8 min-w-14 items-center justify-between gap-1 rounded-md px-1 py-0.5 font-semibold ${usesSpeechLayout ? 'w-full' : 'flex-1'} ${usesDisplaySizing ? displaySizing.itemOptions : displayOnly ? 'text-sm leading-5' : 'text-[10px] leading-3'}`}
-                                                            >
-                                                                <span className="min-w-0">
-                                                                    #{item.item_number}
-                                                                    {item.size ? ` ${item.size}` : ''}
-                                                                </span>
-                                                                <span className="shrink-0">
-                                                                    {money(Number(item.price))}
-                                                                </span>
-                                                            </span>
-                                                        ),
+                                                    {imageItem?.image_filename && (
+                                                        <img
+                                                            src={menuItemImageUrl(
+                                                                restaurant.slug,
+                                                                imageItem.image_filename,
+                                                            )}
+                                                            alt={group.name}
+                                                            loading="lazy"
+                                                            decoding="async"
+                                                            style={{
+                                                                width: imageItem.image_display_size,
+                                                                height: imageItem.image_display_size,
+                                                            }}
+                                                            className="mb-1 max-w-full self-center rounded object-cover"
+                                                        />
                                                     )}
-                                                </div>
-                                            </li>
-                                        );
-                                    })}
-                                </ul>
-                            </section>
-                        ))}
+                                                    <p
+                                                        className={`bj-menu-item-name break-words font-medium ${usesDisplaySizing ? displaySizing.itemName : displayOnly ? 'text-sm' : 'text-xs'}`}
+                                                        title={group.name}
+                                                    >
+                                                        {group.name}
+                                                    </p>
+                                                    {group.details && (
+                                                        <p
+                                                            className={`bj-menu-item-details break-words text-zinc-600 ${usesDisplaySizing ? displaySizing.itemDetails : displayOnly ? 'text-xs leading-4' : 'text-[10px] leading-3'}`}
+                                                            title={group.details}
+                                                        >
+                                                            {group.details}
+                                                        </p>
+                                                    )}
+                                                    <div
+                                                        className={`mt-auto flex gap-1 pt-1 ${usesSpeechLayout ? 'flex-col' : 'flex-wrap'}`}
+                                                    >
+                                                        {group.items.map((item) =>
+                                                            activeTab === 'order' &&
+                                                            !displayOnly &&
+                                                            (!speechOnly || item.customization_groups?.length) ? (
+                                                                <button
+                                                                    key={item.id}
+                                                                    type="button"
+                                                                    disabled={busy}
+                                                                    onClick={() =>
+                                                                        item.customization_groups?.length
+                                                                            ? customizeItem(item)
+                                                                            : void sendOrder(`add #${item.item_number}`)
+                                                                    }
+                                                                    aria-label={`${item.customization_groups?.length ? 'Customize' : 'Add'} #${item.item_number} ${item.size ? `${item.size} ` : ''}${group.name}`}
+                                                                    title={`${item.customization_groups?.length ? 'Customize' : 'Add'} #${item.item_number} ${item.size ? `${item.size} ` : ''}${group.name}`}
+                                                                    className={`bj-menu-item-label bj-theme-accent flex min-h-8 min-w-14 items-center justify-between gap-1 rounded-md px-1 py-0.5 font-semibold disabled:opacity-50 ${usesSpeechLayout ? 'w-full' : 'flex-1'} ${usesDisplaySizing ? displaySizing.itemOptions : 'text-[10px] leading-3'}`}
+                                                                >
+                                                                    <span className="min-w-0">
+                                                                        #{item.item_number}
+                                                                        {item.size ? ` ${item.size}` : ''}
+                                                                    </span>
+                                                                    <span className="shrink-0">
+                                                                        {money(Number(item.price))}
+                                                                    </span>
+                                                                </button>
+                                                            ) : (
+                                                                <span
+                                                                    key={item.id}
+                                                                    title={`${item.size ? `${item.size} ` : ''}${money(Number(item.price))}`}
+                                                                    className={`bj-menu-item-label bj-theme-accent flex min-h-8 min-w-14 items-center justify-between gap-1 rounded-md px-1 py-0.5 font-semibold ${usesSpeechLayout ? 'w-full' : 'flex-1'} ${usesDisplaySizing ? displaySizing.itemOptions : displayOnly ? 'text-sm leading-5' : 'text-[10px] leading-3'}`}
+                                                                >
+                                                                    <span className="min-w-0">
+                                                                        #{item.item_number}
+                                                                        {item.size ? ` ${item.size}` : ''}
+                                                                    </span>
+                                                                    <span className="shrink-0">
+                                                                        {money(Number(item.price))}
+                                                                    </span>
+                                                                </span>
+                                                            ),
+                                                        )}
+                                                    </div>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                </section>
+                            );
+                        })}
                     </div>
                 </aside>
             </section>
@@ -1946,9 +1994,64 @@ function itemColumnClass(columns: number, speechOnly = false): string {
             return speechOnly
                 ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-4'
                 : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4';
+        case 5:
+            return speechOnly
+                ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-5'
+                : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-5';
+        case 6:
+            return speechOnly
+                ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-6'
+                : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-6';
         default:
             return 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-3';
     }
+}
+
+type MenuSectionGridBreakpoint = 'base' | 'sm' | 'md' | 'xl';
+type MenuSectionColumnClasses = { span: string; columns: string };
+
+const menuSectionColumnClasses: Record<MenuSectionGridBreakpoint, Record<number, MenuSectionColumnClasses>> = {
+    base: {
+        1: { span: 'col-span-1', columns: 'grid-cols-1' },
+    },
+    sm: {
+        1: { span: 'sm:col-span-1', columns: 'sm:grid-cols-1' },
+        2: { span: 'sm:col-span-2', columns: 'sm:grid-cols-2' },
+        3: { span: 'sm:col-span-3', columns: 'sm:grid-cols-3' },
+        4: { span: 'sm:col-span-4', columns: 'sm:grid-cols-4' },
+        5: { span: 'sm:col-span-5', columns: 'sm:grid-cols-5' },
+        6: { span: 'sm:col-span-6', columns: 'sm:grid-cols-6' },
+    },
+    md: {
+        1: { span: 'md:col-span-1', columns: 'md:grid-cols-1' },
+        2: { span: 'md:col-span-2', columns: 'md:grid-cols-2' },
+        3: { span: 'md:col-span-3', columns: 'md:grid-cols-3' },
+        4: { span: 'md:col-span-4', columns: 'md:grid-cols-4' },
+        5: { span: 'md:col-span-5', columns: 'md:grid-cols-5' },
+        6: { span: 'md:col-span-6', columns: 'md:grid-cols-6' },
+    },
+    xl: {
+        1: { span: 'xl:col-span-1', columns: 'xl:grid-cols-1' },
+        2: { span: 'xl:col-span-2', columns: 'xl:grid-cols-2' },
+        3: { span: 'xl:col-span-3', columns: 'xl:grid-cols-3' },
+        4: { span: 'xl:col-span-4', columns: 'xl:grid-cols-4' },
+        5: { span: 'xl:col-span-5', columns: 'xl:grid-cols-5' },
+        6: { span: 'xl:col-span-6', columns: 'xl:grid-cols-6' },
+    },
+};
+
+function menuSectionGridClass(groupCount: number, columns: number, speechLayout: boolean) {
+    const smallCount = Math.max(1, Math.min(groupCount, 2));
+    const wideCount = Math.max(1, Math.min(groupCount, columns));
+    const wideBreakpoint = speechLayout && columns >= 4 ? 'md' : 'xl';
+    const base = menuSectionColumnClasses.base[1];
+    const small = menuSectionColumnClasses.sm[smallCount];
+    const wide = menuSectionColumnClasses[wideBreakpoint][wideCount];
+
+    return {
+        span: `${base.span} ${small.span} ${wide.span}`,
+        columns: `${base.columns} ${small.columns} ${wide.columns}`,
+    };
 }
 
 function isMainMenuCommand(text: string): boolean {

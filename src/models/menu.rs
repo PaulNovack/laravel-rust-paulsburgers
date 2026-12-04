@@ -13,6 +13,10 @@ pub struct Menu {
     pub accent_color: String,
     pub background_color: String,
     pub surface_color: String,
+    #[default]
+    pub category_text_color: String,
+    #[default]
+    pub item_name_text_color: String,
     pub layout: String,
     #[default]
     pub item_columns: i8,

@@ -86,9 +86,10 @@ async fn rotation_page_cycles_configured_screens_in_numeric_order(app: Applicati
         .as_object_mut()
         .unwrap()
         .remove("rotation_interval_seconds");
+    display_settings.as_object_mut().unwrap().remove("rotation_show_order");
     db::table("menus")
         .filter(db::col("id").eq(menu_id))
-        .update(values! { display_settings: display_settings })
+        .update(values! { display_settings: display_settings.clone() })
         .await?;
 
     app.get(format!("{DEFAULT_MENU_PATH}/rotate"))
@@ -104,6 +105,22 @@ async fn rotation_page_cycles_configured_screens_in_numeric_order(app: Applicati
         .equals("rotationDisplays.2.id", 3)
         .equals("displayOnly", false)
         .equals("showOrderPanel", true);
+
+    display_settings["rotation_show_order"] = json!(false);
+    db::table("menus")
+        .filter(db::col("id").eq(menu_id))
+        .update(values! { display_settings: display_settings })
+        .await?;
+
+    app.get(format!("{DEFAULT_MENU_PATH}/rotate"))
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("BurgerJoint")
+        .equals("rotationMode", true)
+        .equals("speechOnly", false)
+        .equals("displayOnly", true)
+        .equals("showOrderPanel", false);
 
     Ok(())
 }
@@ -2519,6 +2536,8 @@ async fn restaurant_and_menu_urls_scope_order_state(app: Application) -> laravel
             accent_color: "#DBEAFE",
             background_color: "#EFF6FF",
             surface_color: "#FFFFFF",
+            category_text_color: "#7C3AED",
+            item_name_text_color: "#047857",
             layout: "cards",
             created_at: laravel::now(),
             updated_at: laravel::now(),
@@ -2587,7 +2606,11 @@ async fn restaurant_and_menu_urls_scope_order_state(app: Application) -> laravel
         .component("BurgerJoint")
         .has("restaurant")
         .scope("menu", |menu| {
-            menu.equals("layout", "cards").equals("primary_color", "#1D4ED8").etc()
+            menu.equals("layout", "cards")
+                .equals("primary_color", "#1D4ED8")
+                .equals("category_text_color", "#7C3AED")
+                .equals("item_name_text_color", "#047857")
+                .etc()
         })
         .has("menuItems");
 

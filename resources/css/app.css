@@ -43,6 +43,14 @@
     border-color: color-mix(in srgb, var(--menu-primary) 16%, transparent);
 }
 
+.bj-menu-category-heading {
+    color: var(--menu-category-text);
+}
+
+.bj-menu-item-name {
+    color: var(--menu-item-name-text);
+}
+
 @media (max-height: 800px) {
     .bj-menu-theme[data-display-mode='menu'] .bj-menu-item-details {
         display: none;

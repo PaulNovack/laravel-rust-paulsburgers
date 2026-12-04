@@ -1,5 +1,13 @@
 import { Link, router, useForm } from '@inertiajs/react';
-import { type FormEvent, type KeyboardEvent, useState } from 'react';
+import {
+    type FormEvent,
+    type InputHTMLAttributes,
+    type KeyboardEvent,
+    type TextareaHTMLAttributes,
+    useEffect,
+    useMemo,
+    useState,
+} from 'react';
 
 import { compareMenuText, menuSectionKey, menuSectionTitle, moveNoneOptionsLast } from '../../../menuSections';
 
@@ -32,6 +40,15 @@ interface EditableMenuItem {
     [key: string]: unknown;
 }
 
+interface NewMenuItemDraft {
+    name: string;
+    type: string;
+    category: string;
+    price: string;
+    size: string;
+    description: string;
+}
+
 interface SpeechReplacement {
     heard_phrase: string;
     replacement_phrase: string;
@@ -54,6 +71,8 @@ interface MenuSettings {
     accent_color: string;
     background_color: string;
     surface_color: string;
+    category_text_color: string;
+    item_name_text_color: string;
     layout: string;
     item_columns?: number;
     speech_display_scale?: SpeechDisplayScale;
@@ -108,6 +127,7 @@ interface MenuDisplay {
 interface MenuDisplaySettings {
     order_display_id?: number | null;
     rotation_interval_seconds?: number;
+    rotation_show_order?: boolean;
     displays: MenuDisplay[];
 }
 
@@ -133,7 +153,7 @@ interface MenuDocument {
 }
 
 const menuItemImageDisplaySizes = ['off', '32px', '64px', '96px', '128px', '212px', '256px'];
-const menuItemColumnOptions = [2, 3, 4] as const;
+const menuItemColumnOptions = [2, 3, 4, 5, 6] as const;
 const speechDisplayScaleOptions = ['small', 'normal', 'large'] as const;
 const customizationGroupFontScaleOptions = ['small', 'medium', 'large'] as const;
 const rotationIntervalSecondsMin = 1;
@@ -159,7 +179,74 @@ const menuEditorTabs = [
 ] as const;
 
 type MenuEditorTab = (typeof menuEditorTabs)[number]['id'];
-const MAX_MENU_DISPLAYS = 4;
+const MAX_MENU_DISPLAYS = 10;
+
+interface BufferedInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'onBlur'> {
+    value: string;
+    onCommit: (value: string) => void;
+}
+
+function BufferedInput({ value, onCommit, ...props }: BufferedInputProps) {
+    const [draft, setDraft] = useState(value);
+
+    useEffect(() => setDraft(value), [value]);
+
+    return (
+        <input
+            {...props}
+            data-buffered-input=""
+            value={draft}
+            onChange={(event) => setDraft(event.currentTarget.value)}
+            onBlur={() => {
+                if (draft !== value) onCommit(draft);
+            }}
+        />
+    );
+}
+
+interface BufferedTextareaProps extends Omit<
+    TextareaHTMLAttributes<HTMLTextAreaElement>,
+    'value' | 'onChange' | 'onBlur'
+> {
+    value: string;
+    onCommit: (value: string) => void;
+}
+
+function BufferedTextarea({ value, onCommit, ...props }: BufferedTextareaProps) {
+    const [draft, setDraft] = useState(value);
+
+    useEffect(() => setDraft(value), [value]);
+
+    return (
+        <textarea
+            {...props}
+            data-buffered-input=""
+            value={draft}
+            onChange={(event) => setDraft(event.currentTarget.value)}
+            onBlur={() => {
+                if (draft !== value) onCommit(draft);
+            }}
+        />
+    );
+}
+
+interface DebouncedInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'> {
+    value: string;
+    onValueChange: (value: string) => void;
+}
+
+function DebouncedInput({ value, onValueChange, ...props }: DebouncedInputProps) {
+    const [draft, setDraft] = useState(value);
+
+    useEffect(() => setDraft(value), [value]);
+    useEffect(() => {
+        if (draft === value) return;
+        const timer = window.setTimeout(() => onValueChange(draft), 180);
+        return () => window.clearTimeout(timer);
+    }, [draft, onValueChange, value]);
+
+    return <input {...props} value={draft} onChange={(event) => setDraft(event.currentTarget.value)} />;
+}
 
 function isCustomizationGroups(value: unknown): value is CustomizationGroup[] {
     return (
@@ -189,6 +276,7 @@ function isMenuDisplaySettings(value: unknown): value is MenuDisplaySettings {
     if (!Array.isArray(displays)) return false;
     const orderDisplayId = settings.order_display_id;
     const rotationIntervalSeconds = settings.rotation_interval_seconds;
+    const rotationShowOrder = settings.rotation_show_order;
 
     return (
         (orderDisplayId === undefined ||
@@ -202,6 +290,7 @@ function isMenuDisplaySettings(value: unknown): value is MenuDisplaySettings {
                 Number.isInteger(rotationIntervalSeconds) &&
                 rotationIntervalSeconds >= rotationIntervalSecondsMin &&
                 rotationIntervalSeconds <= rotationIntervalSecondsMax)) &&
+        (rotationShowOrder === undefined || typeof rotationShowOrder === 'boolean') &&
         displays.every((display) => {
             if (typeof display !== 'object' || display === null || Array.isArray(display)) return false;
             const screen = display as Record<string, unknown>;
@@ -287,7 +376,11 @@ function isMenuSettings(value: unknown): boolean {
     const itemColumns = settings.item_columns;
     const speechDisplayScale = settings.speech_display_scale;
     const customizationGroupFontScale = settings.customization_group_font_scale;
+    const isColor = (color: unknown) =>
+        color === undefined || (typeof color === 'string' && /^#[\da-f]{6}$/i.test(color));
     return (
+        isColor(settings.category_text_color) &&
+        isColor(settings.item_name_text_color) &&
         (itemColumns === undefined ||
             (typeof itemColumns === 'number' &&
                 Number.isInteger(itemColumns) &&
@@ -415,8 +508,6 @@ function CustomizationGroupsEditor({
     hideAddGroup?: boolean;
     onChange: (groups: CustomizationGroup[]) => void;
 }) {
-    const [spokenAliasDrafts, setSpokenAliasDrafts] = useState<Record<string, string>>({});
-
     function updateGroup(index: number, patch: Partial<CustomizationGroup>) {
         onChange(groups.map((group, groupIndex) => (groupIndex === index ? { ...group, ...patch } : group)));
     }
@@ -448,33 +539,31 @@ function CustomizationGroupsEditor({
                     <div className="flex flex-wrap items-end gap-3">
                         <label className="min-w-52 flex-1 text-sm font-medium">
                             Choice group
-                            <input
+                            <BufferedInput
                                 value={group.name}
-                                onChange={(event) => updateGroup(groupIndex, { name: event.target.value })}
+                                onCommit={(name) => updateGroup(groupIndex, { name })}
                                 className="mt-1 min-h-10 w-full rounded-md border border-zinc-300 px-3"
                             />
                         </label>
                         <label className="text-sm font-medium">
                             Minimum
-                            <input
+                            <BufferedInput
                                 type="number"
                                 min="0"
-                                value={group.min_selections ?? 0}
-                                onChange={(event) =>
-                                    updateGroup(groupIndex, { min_selections: Number(event.target.value) })
-                                }
+                                value={String(group.min_selections ?? 0)}
+                                onCommit={(value) => updateGroup(groupIndex, { min_selections: Number(value) })}
                                 className="mt-1 min-h-10 w-24 rounded-md border border-zinc-300 px-3"
                             />
                         </label>
                         <label className="text-sm font-medium">
                             Maximum
-                            <input
+                            <BufferedInput
                                 type="number"
                                 min="0"
-                                value={group.max_selections ?? ''}
-                                onChange={(event) =>
+                                value={String(group.max_selections ?? '')}
+                                onCommit={(value) =>
                                     updateGroup(groupIndex, {
-                                        max_selections: event.target.value ? Number(event.target.value) : null,
+                                        max_selections: value ? Number(value) : null,
                                     })
                                 }
                                 className="mt-1 min-h-10 w-24 rounded-md border border-zinc-300 px-3"
@@ -511,8 +600,6 @@ function CustomizationGroupsEditor({
                     <div className="mt-4 space-y-3">
                         {moveNoneOptionsLast(group.options).map((option) => {
                             const optionIndex = group.options.indexOf(option);
-                            const spokenAliasDraftKey = `${groupIndex}:${optionIndex}`;
-
                             return (
                                 <div
                                     key={optionIndex}
@@ -520,49 +607,30 @@ function CustomizationGroupsEditor({
                                 >
                                     <label className="text-sm font-medium">
                                         Choice
-                                        <input
+                                        <BufferedInput
                                             value={option.name}
-                                            onChange={(event) =>
-                                                updateOption(groupIndex, optionIndex, { name: event.target.value })
-                                            }
+                                            onCommit={(name) => updateOption(groupIndex, optionIndex, { name })}
                                             className="mt-1 min-h-10 w-full rounded-md border border-zinc-300 px-3"
                                         />
                                     </label>
                                     <label className="text-sm font-medium">
                                         Spoken aliases (comma separated)
-                                        <input
-                                            value={
-                                                spokenAliasDrafts[spokenAliasDraftKey] ??
-                                                (option.aliases ?? []).join(', ')
+                                        <BufferedInput
+                                            value={(option.aliases ?? []).join(', ')}
+                                            onCommit={(value) =>
+                                                updateOption(groupIndex, optionIndex, { aliases: splitList(value) })
                                             }
-                                            onChange={(event) => {
-                                                const value = event.currentTarget.value;
-                                                setSpokenAliasDrafts((current) => ({
-                                                    ...current,
-                                                    [spokenAliasDraftKey]: value,
-                                                }));
-                                                updateOption(groupIndex, optionIndex, {
-                                                    aliases: splitList(value),
-                                                });
-                                            }}
-                                            onBlur={() => {
-                                                setSpokenAliasDrafts((current) => {
-                                                    const next = { ...current };
-                                                    delete next[spokenAliasDraftKey];
-                                                    return next;
-                                                });
-                                            }}
                                             className="mt-1 min-h-10 w-full rounded-md border border-zinc-300 px-3"
                                         />
                                     </label>
                                     <label className="text-sm font-medium">
                                         {option.allow_multiple ? 'Price per unit (cents)' : 'Extra price (cents)'}
-                                        <input
+                                        <BufferedInput
                                             type="number"
-                                            value={option.price_delta_cents ?? 0}
-                                            onChange={(event) =>
+                                            value={String(option.price_delta_cents ?? 0)}
+                                            onCommit={(value) =>
                                                 updateOption(groupIndex, optionIndex, {
-                                                    price_delta_cents: Number(event.target.value),
+                                                    price_delta_cents: Number(value),
                                                 })
                                             }
                                             className="mt-1 min-h-10 w-full rounded-md border border-zinc-300 px-3"
@@ -593,14 +661,14 @@ function CustomizationGroupsEditor({
                                         <>
                                             <label className="text-sm font-medium">
                                                 Minimum quantity
-                                                <input
+                                                <BufferedInput
                                                     type="number"
                                                     min="0"
                                                     max={option.max_quantity ?? 100}
-                                                    value={option.min_quantity ?? 0}
-                                                    onChange={(event) =>
+                                                    value={String(option.min_quantity ?? 0)}
+                                                    onCommit={(value) =>
                                                         updateOption(groupIndex, optionIndex, {
-                                                            min_quantity: Number(event.target.value),
+                                                            min_quantity: Number(value),
                                                         })
                                                     }
                                                     className="mt-1 min-h-10 w-full rounded-md border border-zinc-300 px-3"
@@ -608,14 +676,14 @@ function CustomizationGroupsEditor({
                                             </label>
                                             <label className="text-sm font-medium">
                                                 Maximum quantity
-                                                <input
+                                                <BufferedInput
                                                     type="number"
                                                     min={option.min_quantity ?? 0}
                                                     max="100"
-                                                    value={option.max_quantity ?? 3}
-                                                    onChange={(event) =>
+                                                    value={String(option.max_quantity ?? 3)}
+                                                    onCommit={(value) =>
                                                         updateOption(groupIndex, optionIndex, {
-                                                            max_quantity: Number(event.target.value),
+                                                            max_quantity: Number(value),
                                                         })
                                                     }
                                                     className="mt-1 min-h-10 w-full rounded-md border border-zinc-300 px-3"
@@ -696,53 +764,72 @@ function CustomizationGroupsEditor({
 
 export default function MenuEditor({ restaurant, menu, document }: Props) {
     const form = useForm({ document });
+    const [submitAfterBlur, setSubmitAfterBlur] = useState(false);
     const [activeTab, setActiveTab] = useState<MenuEditorTab>('details');
     const [itemSearch, setItemSearch] = useState('');
     const [itemCategoryFilter, setItemCategoryFilter] = useState('');
-    const [categoryDrafts, setCategoryDrafts] = useState<Record<string, string>>({});
+    const [newItemDraft, setNewItemDraft] = useState<NewMenuItemDraft | null>(null);
+    const [newItemError, setNewItemError] = useState<string | null>(null);
     const [customizationGroupFilter, setCustomizationGroupFilter] = useState('');
     const [uploadingImageItemId, setUploadingImageItemId] = useState<number | null>(null);
     const [imageUploadError, setImageUploadError] = useState<{ itemId: number; message: string } | null>(null);
-    const parsedDocument = parseDocument(form.data.document);
+    const parsedDocument = useMemo(() => parseDocument(form.data.document), [form.data.document]);
     const items = parsedDocument?.items;
-    const itemEntries =
-        items && typeof items === 'object'
-            ? Object.entries(items)
-                  .filter((entry): entry is [string, EditableMenuItem] => {
-                      return typeof entry[1] === 'object' && entry[1] !== null;
-                  })
-                  .sort(([, left], [, right]) => compareMenuItems(left, right))
-            : [];
-    const itemCategories = [
-        ...new Set(itemEntries.map(([, item]) => item.category.trim()).filter((category) => category.length > 0)),
-    ].sort(compareMenuText);
+    const itemEntries = useMemo(
+        () =>
+            items && typeof items === 'object'
+                ? Object.entries(items)
+                      .filter((entry): entry is [string, EditableMenuItem] => {
+                          return typeof entry[1] === 'object' && entry[1] !== null;
+                      })
+                      .sort(([, left], [, right]) => compareMenuItems(left, right))
+                : [],
+        [items],
+    );
+    const itemCategories = useMemo(
+        () =>
+            [
+                ...new Set(
+                    itemEntries.map(([, item]) => item.category.trim()).filter((category) => category.length > 0),
+                ),
+            ].sort(compareMenuText),
+        [itemEntries],
+    );
     const searchQuery = itemSearch.trim().toLowerCase();
-    const filteredItemEntries = itemEntries.filter(([itemKey, item]) => {
-        if (itemCategoryFilter && item.category !== itemCategoryFilter) return false;
-        if (!searchQuery) return true;
+    const filteredItemEntries = useMemo(
+        () =>
+            itemEntries.filter(([itemKey, item]) => {
+                if (itemCategoryFilter && item.category !== itemCategoryFilter) return false;
+                if (!searchQuery) return true;
 
-        const searchableText = [
-            itemKey,
-            String(item.id),
-            item.name,
-            item.type,
-            item.category,
-            item.size ?? '',
-            item.description ?? '',
-        ]
-            .join(' ')
-            .toLowerCase();
-        return searchableText.includes(searchQuery);
-    });
-    const testActions = Array.from(
-        new Set([
-            'add',
-            'remove',
-            'noop',
-            ...(parsedDocument?.test_phrases ?? [])
-                .map((phrase) => phrase.expected_action)
-                .filter((action): action is string => Boolean(action)),
-        ]),
+                const searchableText = [
+                    itemKey,
+                    String(item.id),
+                    item.name,
+                    item.type,
+                    item.category,
+                    item.size ?? '',
+                    item.description ?? '',
+                ]
+                    .join(' ')
+                    .toLowerCase();
+                return searchableText.includes(searchQuery);
+            }),
+        [itemEntries, itemCategoryFilter, searchQuery],
+    );
+    const testActions = useMemo(
+        () =>
+            Array.from(
+                new Set([
+                    'add',
+                    'remove',
+                    'noop',
+                    ...(parsedDocument?.test_phrases ?? [])
+                        .map((phrase) => phrase.expected_action)
+                        .filter((action): action is string => Boolean(action)),
+                ]),
+            ),
+        [parsedDocument?.test_phrases],
     );
     const editUrl = `/admin/restaurants/${encodeURIComponent(restaurant.slug)}/menus/${menu.id}/edit`;
     const menuPath = `/restaurants/${encodeURIComponent(restaurant.slug)}/menus/${encodeURIComponent(menu.slug)}`;
@@ -756,10 +843,24 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
         menuDisplays[0]?.id ??
         null;
     const secondaryDisplays = menuDisplays.filter((display) => display.id !== 1);
-    const customizationGroupEntries = Object.entries(parsedDocument?.customization_groups ?? {});
-    const filteredCustomizationGroupEntries = customizationGroupFilter
-        ? customizationGroupEntries.filter(([groupId]) => groupId === customizationGroupFilter)
-        : customizationGroupEntries;
+    const customizationGroupEntries = useMemo(
+        () => Object.entries(parsedDocument?.customization_groups ?? {}),
+        [parsedDocument?.customization_groups],
+    );
+    const filteredCustomizationGroupEntries = useMemo(
+        () =>
+            customizationGroupFilter
+                ? customizationGroupEntries.filter(([groupId]) => groupId === customizationGroupFilter)
+                : customizationGroupEntries,
+        [customizationGroupEntries, customizationGroupFilter],
+    );
+
+    useEffect(() => {
+        if (!submitAfterBlur) return;
+
+        setSubmitAfterBlur(false);
+        form.put(editUrl);
+    }, [editUrl, form, submitAfterBlur]);
 
     function screenUrl(displayId: number) {
         return displayId === 1 ? menuPath : `${menuPath}/display/${displayId}`;
@@ -775,10 +876,23 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                 forceFormData: true,
                 preserveScroll: true,
                 onError: (errors) => {
+                    const message = Object.values(errors).find((error): error is string => typeof error === 'string');
                     setImageUploadError({
                         itemId,
-                        message: errors.image ?? 'The image could not be uploaded.',
+                        message: errors.image ?? message ?? 'The server rejected the image upload.',
                     });
+                },
+                onHttpException: (response) => {
+                    setImageUploadError({
+                        itemId,
+                        message:
+                            response.status === 413
+                                ? 'The image upload exceeds the server request-size limit. Try a smaller file.'
+                                : `The server returned HTTP ${response.status} while processing the image.`,
+                    });
+                },
+                onNetworkError: (error) => {
+                    setImageUploadError({ itemId, message: `The upload connection failed: ${error.message}` });
                 },
                 onSuccess: (page) => {
                     const storedDocument =
@@ -800,6 +914,13 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
 
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        const activeElement = event.currentTarget.ownerDocument.activeElement;
+        if (activeElement instanceof HTMLElement && activeElement.hasAttribute('data-buffered-input')) {
+            setSubmitAfterBlur(true);
+            activeElement.blur();
+            return;
+        }
+
         form.put(editUrl);
     }
 
@@ -826,20 +947,11 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
         form.setData('document', JSON.stringify(current, null, 2));
     }
 
-    function commitCategory(itemKey: string, currentCategory: string) {
-        const category = categoryDrafts[itemKey];
-        if (category === undefined) return;
-
+    function commitCategory(itemKey: string, currentCategory: string, category: string) {
         if (category !== currentCategory) {
             updateItem(itemKey, 'category', category);
             if (itemCategoryFilter === currentCategory) setItemCategoryFilter('');
         }
-
-        setCategoryDrafts((current) => {
-            const next = { ...current };
-            delete next[itemKey];
-            return next;
-        });
     }
 
     function updateDisplayMode(index: number, mode: 'menu' | 'categorical') {
@@ -870,25 +982,67 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
         });
     }
 
-    function addItem() {
+    function openNewItemModal() {
+        setNewItemError(null);
+        setNewItemDraft({
+            name: '',
+            type: 'food',
+            category: itemCategoryFilter,
+            price: '0',
+            size: '',
+            description: '',
+        });
+    }
+
+    function updateNewItemDraft(patch: Partial<NewMenuItemDraft>) {
+        setNewItemDraft((current) => (current ? { ...current, ...patch } : current));
+    }
+
+    function addItem(draft: NewMenuItemDraft) {
         const current = parseDocument(form.data.document);
-        if (!current) return;
+        if (!current) {
+            setNewItemError('The menu data could not be read. Refresh the page before adding an item.');
+            return;
+        }
         const nextItems = { ...current.items };
         let temporaryId = -Date.now();
         while (String(temporaryId) in nextItems) temporaryId -= 1;
         nextItems[String(temporaryId)] = {
             id: temporaryId,
-            name: 'New item',
-            type: 'food',
-            category: 'food',
-            description: null,
-            size: null,
-            price: 0,
+            name: draft.name.trim(),
+            type: draft.type.trim(),
+            category: draft.category.trim(),
+            description: draft.description.trim() || null,
+            size: draft.size.trim() || null,
+            price: Number(draft.price),
             toppings: [],
             aliases: [],
             active: true,
         };
         form.setData('document', JSON.stringify({ ...current, items: nextItems }, null, 2));
+        setItemCategoryFilter('');
+        setItemSearch(draft.name.trim());
+        setNewItemDraft(null);
+        setNewItemError(null);
+    }
+
+    function saveNewItem() {
+        if (!newItemDraft) return;
+
+        const name = newItemDraft.name.trim();
+        const type = newItemDraft.type.trim();
+        const category = newItemDraft.category.trim();
+        const price = Number(newItemDraft.price);
+        if (!name || !type || !category) {
+            setNewItemError('Enter an item name, type, and category.');
+            return;
+        }
+        if (!newItemDraft.price.trim() || !Number.isFinite(price) || price < 0 || price > 999999.99) {
+            setNewItemError('Enter a price between 0 and 999999.99.');
+            return;
+        }
+
+        addItem(newItemDraft);
     }
 
     function removeItem(itemKey: string) {
@@ -988,6 +1142,18 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
             return {
                 ...current,
                 display_settings: { ...settings, rotation_interval_seconds: seconds },
+            };
+        });
+    }
+
+    function updateRotationOrderPanel(showOrder: boolean) {
+        updateDocument((current) => {
+            const settings = current.display_settings;
+            if (!settings) return current;
+
+            return {
+                ...current,
+                display_settings: { ...settings, rotation_show_order: showOrder },
             };
         });
     }
@@ -1285,6 +1451,8 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                 accent_color: '#FFEDD5',
                 background_color: '#FAFAFA',
                 surface_color: '#FFFFFF',
+                category_text_color: '#18181B',
+                item_name_text_color: '#18181B',
                 layout: 'classic',
                 item_columns: 3,
                 speech_display_scale: 'normal',
@@ -1424,13 +1592,10 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             <label className="text-sm font-medium">
                                 Restaurant name
-                                <input
+                                <BufferedInput
                                     value={parsedDocument?.restaurant_name ?? ''}
-                                    onChange={(event) =>
-                                        updateDocument((current) => ({
-                                            ...current,
-                                            restaurant_name: event.target.value,
-                                        }))
+                                    onCommit={(value) =>
+                                        updateDocument((current) => ({ ...current, restaurant_name: value }))
                                     }
                                     className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                 />
@@ -1452,37 +1617,34 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                             </label>
                             <label className="text-sm font-medium">
                                 Menu name
-                                <input
+                                <BufferedInput
                                     value={parsedDocument?.menu_name ?? ''}
-                                    onChange={(event) =>
-                                        updateDocument((current) => ({ ...current, menu_name: event.target.value }))
+                                    onCommit={(value) =>
+                                        updateDocument((current) => ({ ...current, menu_name: value }))
                                     }
                                     className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                 />
                             </label>
                             <label className="text-sm font-medium">
                                 Menu URL slug
-                                <input
+                                <BufferedInput
                                     value={parsedDocument?.menu_slug ?? ''}
-                                    onChange={(event) =>
-                                        updateDocument((current) => ({ ...current, menu_slug: event.target.value }))
+                                    onCommit={(value) =>
+                                        updateDocument((current) => ({ ...current, menu_slug: value }))
                                     }
                                     className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                 />
                             </label>
                             <label className="text-sm font-medium">
                                 Tax rate
-                                <input
+                                <BufferedInput
                                     type="number"
                                     min="0"
                                     max="1"
                                     step="0.0001"
-                                    value={parsedDocument?.tax_rate ?? 0}
-                                    onChange={(event) =>
-                                        updateDocument((current) => ({
-                                            ...current,
-                                            tax_rate: Number(event.target.value),
-                                        }))
+                                    value={String(parsedDocument?.tax_rate ?? 0)}
+                                    onCommit={(value) =>
+                                        updateDocument((current) => ({ ...current, tax_rate: Number(value) }))
                                     }
                                     className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                 />
@@ -1518,13 +1680,15 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                     ['accent_color', 'Accent color'],
                                     ['background_color', 'Background color'],
                                     ['surface_color', 'Surface color'],
+                                    ['category_text_color', 'Category text color'],
+                                    ['item_name_text_color', 'Item name text color'],
                                 ] as const
                             ).map(([field, label]) => (
                                 <label key={field} className="text-sm font-medium">
                                     {label}
                                     <input
                                         type="color"
-                                        value={parsedDocument?.menu_settings?.[field] ?? '#FFFFFF'}
+                                        value={parsedDocument?.menu_settings?.[field] ?? '#18181B'}
                                         onChange={(event) => updateMenuSettings({ [field]: event.target.value })}
                                         className="mt-1 h-11 w-full rounded-md border border-zinc-300 p-1"
                                     />
@@ -1618,46 +1782,46 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                         <div className="mt-4 grid gap-4 sm:grid-cols-2">
                             <label className="text-sm font-medium">
                                 Source menu image URL
-                                <input
+                                <BufferedInput
                                     type="url"
                                     value={parsedDocument?.source?.menu_image_url ?? ''}
-                                    onChange={(event) => updateSource('menu_image_url', event.target.value)}
+                                    onCommit={(value) => updateSource('menu_image_url', value)}
                                     className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                 />
                             </label>
                             <label className="text-sm font-medium">
                                 Source menu image date
-                                <input
+                                <BufferedInput
                                     type="date"
                                     value={parsedDocument?.source?.menu_image_date ?? ''}
-                                    onChange={(event) => updateSource('menu_image_date', event.target.value)}
+                                    onCommit={(value) => updateSource('menu_image_date', value)}
                                     className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                 />
                             </label>
                             <label className="text-sm font-medium">
                                 Online menu URL
-                                <input
+                                <BufferedInput
                                     type="url"
                                     value={parsedDocument?.source?.burger_menu_url ?? ''}
-                                    onChange={(event) => updateSource('burger_menu_url', event.target.value)}
+                                    onCommit={(value) => updateSource('burger_menu_url', value)}
                                     className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                 />
                             </label>
                             <label className="text-sm font-medium">
                                 Prices last checked
-                                <input
+                                <BufferedInput
                                     type="date"
                                     value={parsedDocument?.source?.burger_prices_checked_date ?? ''}
-                                    onChange={(event) => updateSource('burger_prices_checked_date', event.target.value)}
+                                    onCommit={(value) => updateSource('burger_prices_checked_date', value)}
                                     className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                 />
                             </label>
                             <label className="text-sm font-medium sm:col-span-2">
                                 Source notes
-                                <textarea
+                                <BufferedTextarea
                                     rows={4}
                                     value={parsedDocument?.source?.notes ?? ''}
-                                    onChange={(event) => updateSource('notes', event.target.value)}
+                                    onCommit={(value) => updateSource('notes', value)}
                                     className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2"
                                 />
                             </label>
@@ -1684,11 +1848,7 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                             </div>
                             <button
                                 type="button"
-                                onClick={() => {
-                                    setItemSearch('');
-                                    setItemCategoryFilter('');
-                                    addItem();
-                                }}
+                                onClick={openNewItemModal}
                                 disabled={!parsedDocument}
                                 className="min-h-11 rounded-md border border-orange-700 px-4 font-semibold text-orange-800 disabled:opacity-50"
                             >
@@ -1704,10 +1864,10 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                 <div className="mt-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(14rem,0.4fr)]">
                                     <label className="text-sm font-medium">
                                         Search menu items
-                                        <input
+                                        <DebouncedInput
                                             type="search"
                                             value={itemSearch}
-                                            onChange={(event) => setItemSearch(event.target.value)}
+                                            onValueChange={setItemSearch}
                                             placeholder="Name, category, type, or ID"
                                             className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                         />
@@ -1780,10 +1940,12 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                                             type="file"
                                                             accept="image/*"
                                                             disabled={uploadingImageItemId !== null || item.id <= 0}
+                                                            onClick={(event) => {
+                                                                event.currentTarget.value = '';
+                                                            }}
                                                             onChange={(event) => {
                                                                 const image = event.currentTarget.files?.[0];
                                                                 if (image) uploadItemImage(itemKey, item.id, image);
-                                                                event.currentTarget.value = '';
                                                             }}
                                                             className="mt-1 block max-w-full text-sm"
                                                         />
@@ -1815,58 +1977,50 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                                     </label>
                                                     <label className="text-sm font-medium">
                                                         Name
-                                                        <input
+                                                        <BufferedInput
                                                             value={item.name ?? ''}
-                                                            onChange={(event) =>
-                                                                updateItem(itemKey, 'name', event.target.value)
-                                                            }
+                                                            onCommit={(value) => updateItem(itemKey, 'name', value)}
                                                             className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                                         />
                                                     </label>
                                                     <label className="text-sm font-medium">
                                                         Type
-                                                        <input
+                                                        <BufferedInput
                                                             value={item.type ?? ''}
-                                                            onChange={(event) =>
-                                                                updateItem(itemKey, 'type', event.target.value)
-                                                            }
+                                                            onCommit={(value) => updateItem(itemKey, 'type', value)}
                                                             className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                                         />
                                                     </label>
                                                     <label className="text-sm font-medium">
                                                         Category
-                                                        <input
-                                                            value={categoryDrafts[itemKey] ?? item.category ?? ''}
-                                                            onChange={(event) =>
-                                                                setCategoryDrafts((current) => ({
-                                                                    ...current,
-                                                                    [itemKey]: event.target.value,
-                                                                }))
+                                                        <BufferedInput
+                                                            value={item.category ?? ''}
+                                                            onCommit={(value) =>
+                                                                commitCategory(itemKey, item.category, value)
                                                             }
-                                                            onBlur={() => commitCategory(itemKey, item.category)}
                                                             className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                                         />
                                                     </label>
                                                     <label className="text-sm font-medium">
                                                         Price
-                                                        <input
+                                                        <BufferedInput
                                                             type="number"
                                                             min="0"
                                                             max="999999.99"
                                                             step="0.01"
-                                                            value={item.price ?? 0}
-                                                            onChange={(event) =>
-                                                                updateItem(itemKey, 'price', Number(event.target.value))
+                                                            value={String(item.price ?? 0)}
+                                                            onCommit={(value) =>
+                                                                updateItem(itemKey, 'price', Number(value))
                                                             }
                                                             className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                                         />
                                                     </label>
                                                     <label className="text-sm font-medium">
                                                         Size
-                                                        <input
+                                                        <BufferedInput
                                                             value={item.size ?? ''}
-                                                            onChange={(event) =>
-                                                                updateItem(itemKey, 'size', event.target.value || null)
+                                                            onCommit={(value) =>
+                                                                updateItem(itemKey, 'size', value || null)
                                                             }
                                                             className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                                         />
@@ -1891,6 +2045,10 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                                                 </option>
                                                             ))}
                                                         </select>
+                                                        <span className="mt-1 block font-normal text-zinc-600">
+                                                            Off hides the image. Uploading an image selects 64 px when
+                                                            no display size has been set.
+                                                        </span>
                                                     </label>
                                                     <label className="flex items-center gap-2 pt-6 text-sm font-medium">
                                                         <input
@@ -1905,29 +2063,21 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                                     </label>
                                                     <label className="text-sm font-medium sm:col-span-2 lg:col-span-3">
                                                         Description
-                                                        <textarea
+                                                        <BufferedTextarea
                                                             rows={2}
                                                             value={item.description ?? ''}
-                                                            onChange={(event) =>
-                                                                updateItem(
-                                                                    itemKey,
-                                                                    'description',
-                                                                    event.target.value || null,
-                                                                )
+                                                            onCommit={(value) =>
+                                                                updateItem(itemKey, 'description', value || null)
                                                             }
                                                             className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2"
                                                         />
                                                     </label>
                                                     <label className="text-sm font-medium sm:col-span-2">
                                                         Default toppings (comma separated)
-                                                        <input
+                                                        <BufferedInput
                                                             value={(item.toppings ?? []).join(', ')}
-                                                            onChange={(event) =>
-                                                                updateItem(
-                                                                    itemKey,
-                                                                    'toppings',
-                                                                    splitList(event.target.value),
-                                                                )
+                                                            onCommit={(value) =>
+                                                                updateItem(itemKey, 'toppings', splitList(value))
                                                             }
                                                             className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                                             placeholder="Lettuce, tomato, onions"
@@ -1939,14 +2089,10 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                                     </label>
                                                     <label className="text-sm font-medium sm:col-span-2">
                                                         Spoken item aliases (comma separated)
-                                                        <input
+                                                        <BufferedInput
                                                             value={(item.aliases ?? []).join(', ')}
-                                                            onChange={(event) =>
-                                                                updateItem(
-                                                                    itemKey,
-                                                                    'aliases',
-                                                                    splitList(event.target.value),
-                                                                )
+                                                            onCommit={(value) =>
+                                                                updateItem(itemKey, 'aliases', splitList(value))
                                                             }
                                                             className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                                         />
@@ -2009,14 +2155,14 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                     aria-labelledby="menu-tab-screens"
                     tabIndex={0}
                     hidden={activeTab !== 'screens'}
-                    className="space-y-6"
+                    className="min-w-0 space-y-6"
                 >
-                    <section className="rounded-2xl border border-orange-200 bg-white p-5 shadow-sm">
+                    <section className="min-w-0 rounded-2xl border border-orange-200 bg-white p-5 shadow-sm">
                         <div className="flex flex-wrap items-start justify-between gap-4">
                             <div>
                                 <h2 className="text-xl font-bold">Screen assignments</h2>
                                 <p className="mt-1 text-sm text-zinc-600">
-                                    Configure up to four screens, choose which menu items appear on each, and select
+                                    Configure up to ten screens, choose which menu items appear on each, and select
                                     which screen shows the order. Clickable screens can still add items without showing
                                     the order panel.
                                 </p>
@@ -2052,6 +2198,22 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                             className="mt-1 min-h-10 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm disabled:bg-zinc-100"
                                         />
                                     </label>
+                                    <div className="max-w-sm">
+                                        <label className="flex min-h-10 items-center gap-2 text-sm font-medium">
+                                            <input
+                                                type="checkbox"
+                                                checked={parsedDocument?.display_settings?.rotation_show_order ?? true}
+                                                onChange={(event) => updateRotationOrderPanel(event.target.checked)}
+                                                disabled={!parsedDocument}
+                                                className="size-4 accent-orange-700"
+                                            />
+                                            Show order panel on rotation page
+                                        </label>
+                                        <p className="text-xs text-zinc-600">
+                                            Turn this off for a display-only rotation with no ordering or voice
+                                            controls.
+                                        </p>
+                                    </div>
                                     <p className="max-w-xl pb-2 text-sm text-zinc-600">
                                         The rotation page cycles assigned screens in numerical order.
                                     </p>
@@ -2098,6 +2260,139 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                     : 'The selected screen shows the order panel. Other clickable screens can still add menu items without displaying the order.'}
                             </p>
                         </div>
+                        {menuDisplays.length > 0 && (
+                            <div
+                                className="mt-4 max-w-full overflow-x-auto"
+                                role={menuDisplays.length > 4 ? 'region' : undefined}
+                                aria-label={menuDisplays.length > 4 ? 'Screen configuration panels' : undefined}
+                                tabIndex={menuDisplays.length > 4 ? 0 : undefined}
+                            >
+                                <div
+                                    className={`grid gap-4 ${
+                                        menuDisplays.length > 4
+                                            ? 'w-max grid-flow-col auto-cols-[18rem]'
+                                            : 'sm:grid-cols-2 2xl:grid-cols-4'
+                                    }`}
+                                >
+                                    {menuDisplays.map((display, displayIndex) => (
+                                        <section
+                                            key={display.id}
+                                            className="min-w-0 rounded-xl border border-orange-200 bg-orange-50/40 p-4"
+                                        >
+                                            <h3 className="mb-3 font-semibold">Screen {display.id}</h3>
+                                            <label className="block text-xs font-medium">
+                                                Screen number
+                                                <input
+                                                    type="number"
+                                                    min="1"
+                                                    max="255"
+                                                    step="1"
+                                                    value={display.id}
+                                                    onChange={(event) =>
+                                                        updateDisplay(displayIndex, {
+                                                            id: Number(event.target.value),
+                                                        })
+                                                    }
+                                                    className="mt-1 min-h-9 w-24 rounded-md border border-zinc-300 px-2 text-sm"
+                                                />
+                                            </label>
+                                            <Link
+                                                href={screenUrl(display.id)}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="mt-2 block break-all text-xs font-semibold text-orange-800 underline"
+                                            >
+                                                {screenUrl(display.id)}
+                                            </Link>
+                                            <label className="mt-2 block text-xs font-medium">
+                                                Screen layout
+                                                <select
+                                                    value={display.mode ?? 'menu'}
+                                                    onChange={(event) =>
+                                                        updateDisplayMode(
+                                                            displayIndex,
+                                                            event.target.value as 'menu' | 'categorical',
+                                                        )
+                                                    }
+                                                    className="mt-1 min-h-9 w-full min-w-0 rounded-md border border-zinc-300 bg-white px-2 text-sm"
+                                                >
+                                                    <option value="menu">Menu grid</option>
+                                                    <option
+                                                        value="categorical"
+                                                        disabled={menuDisplays.some(
+                                                            (other) =>
+                                                                other.id !== display.id && other.mode === 'categorical',
+                                                        )}
+                                                    >
+                                                        Categorical
+                                                    </option>
+                                                </select>
+                                            </label>
+                                            <label className="mt-2 block text-xs font-medium">
+                                                Screen type
+                                                <select
+                                                    value={
+                                                        display.mode === 'categorical'
+                                                            ? 'clickable'
+                                                            : display.show_order
+                                                              ? 'clickable'
+                                                              : 'display-only'
+                                                    }
+                                                    onChange={(event) =>
+                                                        updateDisplay(displayIndex, {
+                                                            show_order: event.target.value === 'clickable',
+                                                        })
+                                                    }
+                                                    disabled={display.mode === 'categorical'}
+                                                    className="mt-1 min-h-9 w-full min-w-0 rounded-md border border-zinc-300 bg-white px-2 text-sm"
+                                                >
+                                                    <option value="clickable">Clickable</option>
+                                                    <option value="display-only">Display-only</option>
+                                                </select>
+                                            </label>
+                                            {!display.show_order && (
+                                                <p className="mt-1 text-xs text-zinc-600">
+                                                    Items on this screen cannot be clicked to add them to an order.
+                                                </p>
+                                            )}
+                                            <div className="mt-2 flex flex-wrap gap-3">
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        updateDisplay(displayIndex, {
+                                                            categories: [],
+                                                            item_ids: itemEntries.map(([, item]) => item.id),
+                                                        })
+                                                    }
+                                                    className="text-xs font-semibold text-orange-800 underline"
+                                                >
+                                                    Select all
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        updateDisplay(displayIndex, {
+                                                            categories: [],
+                                                            item_ids: [],
+                                                        })
+                                                    }
+                                                    className="text-xs font-semibold text-orange-800 underline"
+                                                >
+                                                    Clear
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeDisplay(displayIndex)}
+                                                    className="text-xs font-semibold text-red-700 underline"
+                                                >
+                                                    Remove screen
+                                                </button>
+                                            </div>
+                                        </section>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
                         {(parsedDocument?.display_settings?.displays.length ?? 0) === 0 ? (
                             <p className="mt-4 rounded-lg bg-orange-50 p-4 text-sm text-zinc-700">
                                 No screens are configured yet. Add a screen, then select the items it should display.
@@ -2108,145 +2403,30 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                             </p>
                         ) : (
                             <>
-                                <div className="mt-4 overflow-x-auto">
-                                    <table className="w-full min-w-max border-collapse text-left text-sm">
+                                <h3 className="mt-6 font-semibold">Menu Item</h3>
+                                <div className="mt-4 max-w-full min-w-0 overflow-x-auto">
+                                    <table className="w-full table-fixed border-collapse text-left text-sm">
                                         <thead>
                                             <tr className="border-b border-zinc-200">
-                                                <th scope="col" className="min-w-56 px-3 py-3 font-semibold">
-                                                    Menu item
-                                                </th>
-                                                {(parsedDocument?.display_settings?.displays ?? []).map(
-                                                    (display, displayIndex) => (
-                                                        <th
-                                                            key={display.id}
-                                                            scope="col"
-                                                            className="min-w-56 px-3 py-3 align-top"
-                                                        >
-                                                            <p className="font-semibold">Screen {display.id}</p>
-                                                            <label className="block text-xs font-medium">
-                                                                Screen number
-                                                                <input
-                                                                    type="number"
-                                                                    min="1"
-                                                                    max="255"
-                                                                    step="1"
-                                                                    value={display.id}
-                                                                    onChange={(event) =>
-                                                                        updateDisplay(displayIndex, {
-                                                                            id: Number(event.target.value),
-                                                                        })
-                                                                    }
-                                                                    className="mt-1 min-h-9 w-24 rounded-md border border-zinc-300 px-2 text-sm"
-                                                                />
-                                                            </label>
-                                                            <Link
-                                                                href={screenUrl(display.id)}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                                className="mt-2 block break-all text-xs font-semibold text-orange-800 underline"
-                                                            >
-                                                                {screenUrl(display.id)}
-                                                            </Link>
-                                                            <label className="mt-2 block text-xs font-medium">
-                                                                Screen layout
-                                                                <select
-                                                                    value={display.mode ?? 'menu'}
-                                                                    onChange={(event) =>
-                                                                        updateDisplayMode(
-                                                                            displayIndex,
-                                                                            event.target.value as
-                                                                                | 'menu'
-                                                                                | 'categorical',
-                                                                        )
-                                                                    }
-                                                                    className="mt-1 min-h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm"
-                                                                >
-                                                                    <option value="menu">Menu grid</option>
-                                                                    <option
-                                                                        value="categorical"
-                                                                        disabled={menuDisplays.some(
-                                                                            (other) =>
-                                                                                other.id !== display.id &&
-                                                                                other.mode === 'categorical',
-                                                                        )}
-                                                                    >
-                                                                        Categorical
-                                                                    </option>
-                                                                </select>
-                                                            </label>
-                                                            <label className="mt-2 block text-xs font-medium">
-                                                                Screen type
-                                                                <select
-                                                                    value={
-                                                                        display.mode === 'categorical'
-                                                                            ? 'clickable'
-                                                                            : display.show_order
-                                                                              ? 'clickable'
-                                                                              : 'display-only'
-                                                                    }
-                                                                    onChange={(event) =>
-                                                                        updateDisplay(displayIndex, {
-                                                                            show_order:
-                                                                                event.target.value === 'clickable',
-                                                                        })
-                                                                    }
-                                                                    disabled={display.mode === 'categorical'}
-                                                                    className="mt-1 min-h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm"
-                                                                >
-                                                                    <option value="clickable">Clickable</option>
-                                                                    <option value="display-only">Display-only</option>
-                                                                </select>
-                                                            </label>
-                                                            {!display.show_order && (
-                                                                <p className="mt-1 text-xs text-zinc-600">
-                                                                    Items on this screen cannot be clicked to add them
-                                                                    to an order.
-                                                                </p>
-                                                            )}
-                                                            <div className="mt-2 flex flex-wrap gap-3">
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() =>
-                                                                        updateDisplay(displayIndex, {
-                                                                            categories: [],
-                                                                            item_ids: itemEntries.map(
-                                                                                ([, item]) => item.id,
-                                                                            ),
-                                                                        })
-                                                                    }
-                                                                    className="text-xs font-semibold text-orange-800 underline"
-                                                                >
-                                                                    Select all
-                                                                </button>
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() =>
-                                                                        updateDisplay(displayIndex, {
-                                                                            categories: [],
-                                                                            item_ids: [],
-                                                                        })
-                                                                    }
-                                                                    className="text-xs font-semibold text-orange-800 underline"
-                                                                >
-                                                                    Clear
-                                                                </button>
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => removeDisplay(displayIndex)}
-                                                                    className="text-xs font-semibold text-red-700 underline"
-                                                                >
-                                                                    Remove screen
-                                                                </button>
-                                                            </div>
-                                                        </th>
-                                                    ),
-                                                )}
+                                                {menuDisplays.map((display) => (
+                                                    <th
+                                                        key={display.id}
+                                                        scope="col"
+                                                        className="px-3 py-2 text-center font-semibold"
+                                                    >
+                                                        Screen {display.id}
+                                                    </th>
+                                                ))}
                                             </tr>
                                         </thead>
-                                        <tbody>
-                                            {itemEntries.map(([itemKey, item]) => (
-                                                <tr key={itemKey} className="border-b border-zinc-100">
-                                                    <th scope="row" className="px-3 py-3 font-medium">
+                                        {itemEntries.map(([itemKey, item]) => (
+                                            <tbody key={itemKey}>
+                                                <tr className="border-b border-zinc-100 bg-zinc-50">
+                                                    <th
+                                                        scope="rowgroup"
+                                                        colSpan={menuDisplays.length}
+                                                        className="px-3 py-2 font-medium"
+                                                    >
                                                         <span>
                                                             {item.name}
                                                             {item.size ? ` (${item.size})` : ''}
@@ -2256,9 +2436,11 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                                             {item.active === false ? ' · unavailable' : ''}
                                                         </span>
                                                     </th>
+                                                </tr>
+                                                <tr className="border-b border-zinc-100">
                                                     {(parsedDocument?.display_settings?.displays ?? []).map(
                                                         (display, displayIndex) => (
-                                                            <td key={display.id} className="px-3 py-3 text-center">
+                                                            <td key={display.id} className="px-3 py-2 text-center">
                                                                 <input
                                                                     type="checkbox"
                                                                     checked={displayHasItem(display, item)}
@@ -2276,8 +2458,8 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                                         ),
                                                     )}
                                                 </tr>
-                                            ))}
-                                        </tbody>
+                                            </tbody>
+                                        ))}
                                     </table>
                                 </div>
                                 <div className="mt-6 grid gap-4 xl:grid-cols-2">
@@ -2476,11 +2658,11 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                             >
                                                 <label className="text-sm font-medium">
                                                     Heard phrase
-                                                    <input
+                                                    <BufferedInput
                                                         value={replacement.heard_phrase}
-                                                        onChange={(event) =>
+                                                        onCommit={(value) =>
                                                             updateSpeechReplacement(field, index, {
-                                                                heard_phrase: event.target.value,
+                                                                heard_phrase: value,
                                                             })
                                                         }
                                                         className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
@@ -2488,11 +2670,11 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                                 </label>
                                                 <label className="text-sm font-medium">
                                                     Replace with
-                                                    <input
+                                                    <BufferedInput
                                                         value={replacement.replacement_phrase}
-                                                        onChange={(event) =>
+                                                        onCommit={(value) =>
                                                             updateSpeechReplacement(field, index, {
-                                                                replacement_phrase: event.target.value,
+                                                                replacement_phrase: value,
                                                             })
                                                         }
                                                         className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
@@ -2525,25 +2707,25 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                     <div key={`${topping}-${index}`} className="grid gap-3 sm:grid-cols-2">
                                         <label className="text-sm font-medium">
                                             Condiment or topping
-                                            <input
+                                            <BufferedInput
                                                 value={topping}
-                                                onChange={(event) => renameTopping(topping, event.target.value)}
+                                                onCommit={(value) => renameTopping(topping, value)}
                                                 className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                             />
                                         </label>
                                         <div className="flex items-end gap-3">
                                             <label className="flex-1 text-sm font-medium">
                                                 Spoken aliases
-                                                <input
+                                                <BufferedInput
                                                     value={(parsedDocument?.modifier_aliases?.[topping] ?? []).join(
                                                         ', ',
                                                     )}
-                                                    onChange={(event) =>
+                                                    onCommit={(value) =>
                                                         updateDocument((current) => ({
                                                             ...current,
                                                             modifier_aliases: {
                                                                 ...current.modifier_aliases,
-                                                                [topping]: splitList(event.target.value),
+                                                                [topping]: splitList(value),
                                                             },
                                                         }))
                                                     }
@@ -2636,11 +2818,9 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                     <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                                         <label className="text-sm font-medium sm:col-span-2 lg:col-span-3">
                                             Spoken phrase
-                                            <input
+                                            <BufferedInput
                                                 value={phrase.phrase}
-                                                onChange={(event) =>
-                                                    updateTestPhrase(index, { phrase: event.target.value })
-                                                }
+                                                onCommit={(value) => updateTestPhrase(index, { phrase: value })}
                                                 className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                             />
                                         </label>
@@ -2698,26 +2878,24 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                         </label>
                                         <label className="text-sm font-medium">
                                             Expected item name
-                                            <input
+                                            <BufferedInput
                                                 value={phrase.expected_item_name ?? ''}
-                                                onChange={(event) =>
-                                                    updateTestPhrase(index, { expected_item_name: event.target.value })
+                                                onCommit={(value) =>
+                                                    updateTestPhrase(index, { expected_item_name: value })
                                                 }
                                                 className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                             />
                                         </label>
                                         <label className="text-sm font-medium">
                                             Expected quantity
-                                            <input
+                                            <BufferedInput
                                                 type="number"
                                                 min="0"
                                                 step="1"
-                                                value={phrase.expected_quantity ?? ''}
-                                                onChange={(event) =>
+                                                value={String(phrase.expected_quantity ?? '')}
+                                                onCommit={(value) =>
                                                     updateTestPhrase(index, {
-                                                        expected_quantity: event.target.value
-                                                            ? Number(event.target.value)
-                                                            : undefined,
+                                                        expected_quantity: value ? Number(value) : undefined,
                                                     })
                                                 }
                                                 className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
@@ -2725,11 +2903,11 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                         </label>
                                         <label className="text-sm font-medium sm:col-span-2">
                                             Expected additions (comma separated)
-                                            <input
+                                            <BufferedInput
                                                 value={(phrase.expected_add ?? []).join(', ')}
-                                                onChange={(event) =>
+                                                onCommit={(value) =>
                                                     updateTestPhrase(index, {
-                                                        expected_add: splitList(event.target.value),
+                                                        expected_add: splitList(value),
                                                     })
                                                 }
                                                 className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
@@ -2737,11 +2915,11 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                         </label>
                                         <label className="text-sm font-medium sm:col-span-2">
                                             Expected removals (comma separated)
-                                            <input
+                                            <BufferedInput
                                                 value={(phrase.expected_remove ?? []).join(', ')}
-                                                onChange={(event) =>
+                                                onCommit={(value) =>
                                                     updateTestPhrase(index, {
-                                                        expected_remove: splitList(event.target.value),
+                                                        expected_remove: splitList(value),
                                                     })
                                                 }
                                                 className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
@@ -2769,6 +2947,143 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                     </button>
                     <span className="text-sm text-zinc-600">Changes are saved to the menu and database.</span>
                 </div>
+                {newItemDraft && (
+                    <div
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+                        onMouseDown={(event) => {
+                            if (event.target === event.currentTarget) {
+                                setNewItemDraft(null);
+                                setNewItemError(null);
+                            }
+                        }}
+                        onKeyDown={(event) => {
+                            if (event.key === 'Escape') {
+                                event.preventDefault();
+                                setNewItemDraft(null);
+                                setNewItemError(null);
+                            }
+                        }}
+                    >
+                        <section
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="new-menu-item-title"
+                            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-orange-200 bg-white p-5 shadow-xl"
+                        >
+                            <div className="flex items-start justify-between gap-4">
+                                <div>
+                                    <h2 id="new-menu-item-title" className="text-xl font-bold">
+                                        Add menu item
+                                    </h2>
+                                    <p className="mt-1 text-sm text-zinc-600">
+                                        Save the item to this menu draft, then use Save menu to persist your changes.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    aria-label="Close add menu item dialog"
+                                    onClick={() => {
+                                        setNewItemDraft(null);
+                                        setNewItemError(null);
+                                    }}
+                                    className="min-h-11 rounded-md border border-zinc-300 px-3 font-semibold"
+                                >
+                                    Close
+                                </button>
+                            </div>
+                            {newItemError && (
+                                <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">
+                                    {newItemError}
+                                </p>
+                            )}
+                            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                                <label className="text-sm font-medium">
+                                    Name
+                                    <BufferedInput
+                                        autoFocus
+                                        required
+                                        value={newItemDraft.name}
+                                        onCommit={(value) => updateNewItemDraft({ name: value })}
+                                        className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
+                                    />
+                                </label>
+                                <label className="text-sm font-medium">
+                                    Type
+                                    <BufferedInput
+                                        required
+                                        value={newItemDraft.type}
+                                        onCommit={(value) => updateNewItemDraft({ type: value })}
+                                        className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
+                                    />
+                                </label>
+                                <label className="text-sm font-medium">
+                                    Category
+                                    <BufferedInput
+                                        required
+                                        list="menu-item-category-options"
+                                        value={newItemDraft.category}
+                                        onCommit={(value) => updateNewItemDraft({ category: value })}
+                                        className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
+                                    />
+                                    <datalist id="menu-item-category-options">
+                                        {itemCategories.map((category) => (
+                                            <option key={category} value={category} />
+                                        ))}
+                                    </datalist>
+                                </label>
+                                <label className="text-sm font-medium">
+                                    Price
+                                    <BufferedInput
+                                        type="number"
+                                        required
+                                        min="0"
+                                        max="999999.99"
+                                        step="0.01"
+                                        value={newItemDraft.price}
+                                        onCommit={(value) => updateNewItemDraft({ price: value })}
+                                        className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
+                                    />
+                                </label>
+                                <label className="text-sm font-medium">
+                                    Size (optional)
+                                    <BufferedInput
+                                        value={newItemDraft.size}
+                                        onCommit={(value) => updateNewItemDraft({ size: value })}
+                                        className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
+                                    />
+                                </label>
+                                <label className="text-sm font-medium sm:col-span-2">
+                                    Description (optional)
+                                    <BufferedTextarea
+                                        rows={3}
+                                        value={newItemDraft.description}
+                                        onCommit={(value) => updateNewItemDraft({ description: value })}
+                                        className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2"
+                                    />
+                                </label>
+                            </div>
+                            <div className="mt-6 flex flex-wrap justify-end gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setNewItemDraft(null);
+                                        setNewItemError(null);
+                                    }}
+                                    className="min-h-11 rounded-md border border-zinc-300 px-4 font-semibold"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={saveNewItem}
+                                    className="min-h-11 rounded-md bg-orange-700 px-4 font-semibold text-white"
+                                >
+                                    Save item
+                                </button>
+                            </div>
+                        </section>
+                    </div>
+                )}
             </form>
         </main>
     );

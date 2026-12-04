@@ -30,25 +30,25 @@
     "Tomato"
   ],
   "modifier_aliases": {
+    "American Cheese": [
+      "american"
+    ],
+    "Swiss Cheese": [
+      "swiss"
+    ],
     "Grilled Jalapeños": [
       "grilled jalapenos",
       "grilled jalapeno"
+    ],
+    "Sliced Jalapeños": [
+      "sliced jalapenos",
+      "sliced jalapeno"
     ],
     "Mayo": [
       "mayonnaise"
     ],
     "Extra Mayo": [
       "extra mayonnaise"
-    ],
-    "Sliced Jalapeños": [
-      "sliced jalapenos",
-      "sliced jalapeno"
-    ],
-    "American Cheese": [
-      "american"
-    ],
-    "Swiss Cheese": [
-      "swiss"
     ]
   },
   "speech_replacements": [],
@@ -58,88 +58,127 @@
     "group-1796320433639": {
       "name": "Salad Dressing",
       "required": true,
+      "read_options_aloud": false,
       "min_selections": 1,
       "max_selections": 1,
       "options": [
         {
           "name": "Ranch",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Blue Cheese",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Thousand Island",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Italian",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Caeser",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "None",
           "aliases": [
             "No Dressing"
           ],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         }
       ]
     },
     "group-1796322686736": {
       "name": "Starter Dips",
       "required": true,
+      "read_options_aloud": false,
       "min_selections": 0,
       "max_selections": 1,
       "options": [
         {
           "name": "Ranch",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Ketchup",
           "aliases": [
             "catch up"
           ],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Mayonaise",
           "aliases": [
             "Mayo"
           ],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "None",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Marinara",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Blue Cheese",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         }
       ]
     },
     "group-1796324369644": {
       "name": "With Fries",
       "required": true,
+      "read_options_aloud": false,
       "min_selections": 0,
       "max_selections": 1,
       "options": [
@@ -148,37 +187,53 @@
           "aliases": [
             "catch up"
           ],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Mayonaise",
           "aliases": [
             "Mayo"
           ],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Ranch dressing",
           "aliases": [
             "Ranch"
           ],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Mustard",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "None",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         }
       ]
     },
     "group-1796325437250": {
       "name": "Kid Sauces",
       "required": true,
+      "read_options_aloud": false,
       "min_selections": 1,
       "max_selections": 1,
       "options": [
@@ -187,30 +242,43 @@
           "aliases": [
             "catch up"
           ],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Cocktail Sauce",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Ranch Dressing",
           "aliases": [
             "Ranch"
           ],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "None",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         }
       ]
     },
     "legacy-category-grilled-dinners-1-add-etouffee": {
       "name": "Add Etouffee",
       "required": true,
+      "read_options_aloud": false,
       "min_selections": 0,
       "max_selections": 1,
       "options": [
@@ -220,262 +288,394 @@
             "ettoufee",
             "etouffee sauce"
           ],
-          "price_delta_cents": 699
+          "price_delta_cents": 699,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "None",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         }
       ]
     },
     "legacy-item-196-1-choose-one": {
       "name": "Choose one",
       "required": true,
+      "read_options_aloud": false,
       "min_selections": 1,
       "max_selections": 1,
       "options": [
         {
           "name": "Stuffed shrimp",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Stuffed crab",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         }
       ]
     },
     "legacy-item-199-1-choose-two-different-items": {
       "name": "Choose two different items",
       "required": true,
+      "read_options_aloud": false,
       "min_selections": 2,
       "max_selections": 2,
       "options": [
         {
           "name": "Popcorn shrimp (1/4 lb)",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Catfish fillet",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Oysters (3-5)",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Flounder fillet",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Crawfish tails (1/4 lb)",
           "aliases": [],
-          "price_delta_cents": 100
+          "price_delta_cents": 100,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Stuffed shrimp (2)",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Stuffed crab (2)",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Butterfly shrimp (5)",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Chicken strips (4)",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         }
       ]
     },
     "legacy-item-200-1-choose-three-different-items": {
       "name": "Choose three different items",
       "required": true,
+      "read_options_aloud": false,
       "min_selections": 3,
       "max_selections": 3,
       "options": [
         {
           "name": "Popcorn shrimp (1/4 lb)",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Catfish fillet",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Oysters (3-5)",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Flounder fillet",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Crawfish tails (1/4 lb)",
           "aliases": [],
-          "price_delta_cents": 100
+          "price_delta_cents": 100,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Stuffed shrimp (2)",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Stuffed crab (2)",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Butterfly shrimp (5)",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Chicken strips (4)",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         }
       ]
     },
     "legacy-item-222-1-choose-your-filling": {
       "name": "Choose your filling",
       "required": true,
+      "read_options_aloud": false,
       "min_selections": 1,
       "max_selections": 1,
       "options": [
         {
           "name": "Shrimp",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Catfish",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Crawfish",
           "aliases": [],
-          "price_delta_cents": 100
+          "price_delta_cents": 100,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Oysters",
           "aliases": [],
-          "price_delta_cents": 100
+          "price_delta_cents": 100,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         }
       ]
     },
     "legacy-item-240-1-choose-two-different-items": {
       "name": "Choose two different items",
       "required": true,
+      "read_options_aloud": false,
       "min_selections": 2,
       "max_selections": 2,
       "options": [
         {
           "name": "Popcorn shrimp (1/4 lb)",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Catfish fillet",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Oysters (3-5)",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Flounder fillet",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Crawfish tails (1/4 lb)",
           "aliases": [],
-          "price_delta_cents": 100
+          "price_delta_cents": 100,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Stuffed shrimp (2)",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Stuffed crab (2)",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Butterfly shrimp (5)",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Chicken strips (4)",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         }
       ]
     },
     "legacy-item-245-1-preparations-addition": {
       "name": "Preparations Addition",
       "required": true,
+      "read_options_aloud": false,
       "min_selections": 0,
       "max_selections": 12,
       "options": [
         {
           "name": "Mustard",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Ketchup",
           "aliases": [
             "catch up"
           ],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Bacon",
           "aliases": [],
-          "price_delta_cents": 239
+          "price_delta_cents": 239,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Grilled Onions",
           "aliases": [],
-          "price_delta_cents": 150
+          "price_delta_cents": 150,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Grilled Mushrooms",
           "aliases": [],
-          "price_delta_cents": 150
+          "price_delta_cents": 150,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "American Cheese",
           "aliases": [],
-          "price_delta_cents": 119
+          "price_delta_cents": 119,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Swiss Cheese",
           "aliases": [],
-          "price_delta_cents": 119
+          "price_delta_cents": 119,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Sliced Jalapeños",
@@ -483,7 +683,10 @@
             "sliced jalapenos",
             "sliced jalapeno"
           ],
-          "price_delta_cents": 150
+          "price_delta_cents": 150,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Grilled Jalapeños",
@@ -491,48 +694,74 @@
             "grilled jalapenos",
             "grilled jalapeno"
           ],
-          "price_delta_cents": 150
+          "price_delta_cents": 150,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Raw Onions",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Pickles",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Mayo",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Ranch Dressing",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Tomatoe",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "Meat Patty",
           "aliases": [],
-          "price_delta_cents": 270
+          "price_delta_cents": 270,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         },
         {
           "name": "None",
           "aliases": [],
-          "price_delta_cents": 0
+          "price_delta_cents": 0,
+          "allow_multiple": false,
+          "min_quantity": 0,
+          "max_quantity": 1
         }
       ]
     }
   },
   "display_settings": {
     "order_display_id": 1,
+    "rotation_interval_seconds": 10,
+    "rotation_show_order": false,
     "displays": [
       {
         "id": 1,
@@ -549,23 +778,7 @@
           209,
           210,
           211,
-          216,
-          217,
-          223,
-          224,
-          225,
-          226,
-          227,
-          228,
-          229,
-          230,
-          231,
-          232,
-          233,
-          245,
-          246,
-          247,
-          248
+          230
         ],
         "category_order": [
           "Starters",
@@ -593,8 +806,6 @@
         "item_ids": [
           184,
           185,
-          199,
-          200,
           201,
           202,
           203,
@@ -603,18 +814,7 @@
           206,
           207,
           212,
-          213,
-          234,
-          235,
-          236,
-          237,
-          238,
-          239,
-          240,
-          241,
-          242,
-          243,
-          244
+          213
         ],
         "category_order": []
       },
@@ -635,14 +835,76 @@
           194,
           195,
           196,
-          198,
+          198
+        ],
+        "category_order": []
+      },
+      {
+        "id": 4,
+        "show_order": true,
+        "mode": "menu",
+        "categories": [],
+        "item_ids": [
+          223,
+          224,
+          225,
+          226,
+          227,
+          228,
+          229,
+          231,
+          232,
+          233,
+          238,
+          239,
+          240,
+          241,
+          242
+        ],
+        "category_order": [
+          "Side Orders",
+          "Weekday Specials",
+          "Kids Menu",
+          "Dessert"
+        ]
+      },
+      {
+        "id": 5,
+        "show_order": true,
+        "mode": "menu",
+        "categories": [],
+        "item_ids": [
+          199,
+          200,
           214,
           215,
+          235,
+          236,
+          237,
+          243,
+          244
+        ],
+        "category_order": []
+      },
+      {
+        "id": 6,
+        "show_order": true,
+        "mode": "menu",
+        "categories": [],
+        "item_ids": [
+          216,
+          217,
           218,
           219,
           220,
           221,
-          222
+          222,
+          234,
+          245,
+          246,
+          247,
+          249,
+          250
         ],
         "category_order": []
       }
@@ -654,8 +916,12 @@
     "accent_color": "#FFEDD5",
     "background_color": "#FAFAFA",
     "surface_color": "#FFFFFF",
+    "category_text_color": "#18181B",
+    "item_name_text_color": "#18181B",
     "layout": "classic",
-    "item_columns": 3
+    "item_columns": 5,
+    "speech_display_scale": "normal",
+    "customization_group_font_scale": "medium"
   },
   "items": {
     "179": {
@@ -665,7 +931,8 @@
       "category": "Starters",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "18b75450-519e-4b96-af81-81f2c22fca70.webp",
+      "image_display_size": "212px",
       "price": 8.99,
       "toppings": null,
       "aliases": null,
@@ -681,7 +948,8 @@
       "category": "Starters",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "05bafe38-4889-4f72-b690-490e9530abf1.webp",
+      "image_display_size": "212px",
       "price": 8.99,
       "toppings": null,
       "aliases": null,
@@ -697,7 +965,8 @@
       "category": "Starters",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "4cb0fad4-6f2d-4288-b6b3-4e7d4ef641f1.webp",
+      "image_display_size": "212px",
       "price": 8.99,
       "toppings": null,
       "aliases": null,
@@ -713,7 +982,8 @@
       "category": "Starters",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "70ae47bd-aaa2-464b-b15d-946aa978323e.webp",
+      "image_display_size": "212px",
       "price": 7.99,
       "toppings": null,
       "aliases": null,
@@ -729,7 +999,8 @@
       "category": "Starters",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "19455dd2-1917-4d7e-b947-5bbbb2e4fc19.webp",
+      "image_display_size": "212px",
       "price": 4.99,
       "toppings": null,
       "aliases": null,
@@ -745,7 +1016,8 @@
       "category": "Seafood Entrees",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "bfb13d1f-e477-4c42-a902-48e3f6732f46.webp",
+      "image_display_size": "212px",
       "price": 22.99,
       "toppings": null,
       "aliases": null,
@@ -758,7 +1030,8 @@
       "category": "Seafood Entrees",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "8efacf70-22cc-4207-9a1a-858896aa9489.webp",
+      "image_display_size": "212px",
       "price": 22.99,
       "toppings": null,
       "aliases": null,
@@ -771,7 +1044,8 @@
       "category": "Fried Dinners",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "52a6b0db-d81f-4494-a8d2-df33b1a85007.webp",
+      "image_display_size": "212px",
       "price": 17.99,
       "toppings": null,
       "aliases": null,
@@ -784,7 +1058,8 @@
       "category": "Fried Dinners",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "fe5dea33-58d8-4419-9361-a939e7fc8c1d.webp",
+      "image_display_size": "212px",
       "price": 19.99,
       "toppings": null,
       "aliases": null,
@@ -797,7 +1072,8 @@
       "category": "Fried Dinners",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "50a98fa5-d260-4900-acf3-1da280e81368.webp",
+      "image_display_size": "212px",
       "price": 13.99,
       "toppings": null,
       "aliases": null,
@@ -810,7 +1086,8 @@
       "category": "Fried Dinners",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "fc563a40-3dca-4c50-8906-6f2e6909eeed.webp",
+      "image_display_size": "212px",
       "price": 15.99,
       "toppings": null,
       "aliases": null,
@@ -823,7 +1100,8 @@
       "category": "Fried Dinners",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "8d9f71e3-bf83-496a-bbe8-badfb3194a81.webp",
+      "image_display_size": "212px",
       "price": 14.99,
       "toppings": null,
       "aliases": null,
@@ -836,7 +1114,8 @@
       "category": "Fried Dinners",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "ec0e0c41-7174-4a10-90ef-2665102156ba.webp",
+      "image_display_size": "212px",
       "price": 16.99,
       "toppings": null,
       "aliases": null,
@@ -849,7 +1128,8 @@
       "category": "Fried Dinners",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "e23d4fe9-4577-47d2-a5bb-f5462a5c45a2.webp",
+      "image_display_size": "212px",
       "price": 19.99,
       "toppings": null,
       "aliases": null,
@@ -862,7 +1142,8 @@
       "category": "Fried Dinners",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "05e81c24-fc93-445c-976b-ceca71c6ad22.webp",
+      "image_display_size": "212px",
       "price": 14.99,
       "toppings": null,
       "aliases": null,
@@ -875,7 +1156,8 @@
       "category": "Fried Dinners",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "a53d3cbd-c1be-4958-836c-6b8b64123016.webp",
+      "image_display_size": "212px",
       "price": 15.99,
       "toppings": null,
       "aliases": null,
@@ -888,7 +1170,8 @@
       "category": "Fried Dinners",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "1bcba73f-f0ff-4863-857f-0c24e6e3c6ce.webp",
+      "image_display_size": "212px",
       "price": 22.99,
       "toppings": null,
       "aliases": null,
@@ -901,7 +1184,8 @@
       "category": "Fried Dinners",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "62618e3b-696f-48b3-8ddb-28303d2ebb1c.webp",
+      "image_display_size": "212px",
       "price": 15.99,
       "toppings": null,
       "aliases": null,
@@ -917,7 +1201,8 @@
       "category": "Fried Dinners",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "25617ae7-5b2b-4973-8b20-56219b11bda8.webp",
+      "image_display_size": "212px",
       "price": 12.99,
       "toppings": null,
       "aliases": null,
@@ -928,9 +1213,10 @@
       "name": "Combination Dinner",
       "type": "food",
       "category": "Combination Dinners",
-      "description": "Choose two different items. Served with French fries, shrimp slaw, and bread.",
+      "description": "Choose two different items.\nChoices: Popcorn shrimp (¼ lb), catfish fillet (1), oysters (3–5), flounder (1), crawfish tails (¼\nlb, add $1.00), stuffed shrimp (2), stuffed crab (2), butterfly shrimp (5), or chicken strips (4).\nServed with French fries, shrimp slaw and bread.",
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "664f8690-3c32-4f6a-b9d7-cf551d9541ea.webp",
+      "image_display_size": "212px",
       "price": 19.99,
       "toppings": [
         "French Fries",
@@ -948,9 +1234,10 @@
       "name": "Kemah Combo Dinner",
       "type": "food",
       "category": "Combination Dinners",
-      "description": "Choose three different items. Served with French fries, shrimp slaw, and bread.",
+      "description": "Choose three different items.\nChoices: Popcorn shrimp (¼ lb), catfish fillet (1), oysters (3–5), flounder (1), crawfish tails (¼\nlb, add $1.00), stuffed shrimp (2), stuffed crab (2), butterfly shrimp (5), or chicken strips (4).\nServed with French fries, shrimp slaw and bread.",
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "c02547f2-9a2d-4718-b9c7-a669e2e54e34.webp",
+      "image_display_size": "212px",
       "price": 21.99,
       "toppings": [
         "French Fries",
@@ -970,7 +1257,8 @@
       "category": "Grilled Dinners",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "5b66772e-1709-44b3-80ba-dedf9259115f.webp",
+      "image_display_size": "212px",
       "price": 18.99,
       "toppings": null,
       "aliases": null,
@@ -986,7 +1274,8 @@
       "category": "Grilled Dinners",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "448ef919-e188-4f5c-9148-26b71ec2e96d.webp",
+      "image_display_size": "212px",
       "price": 18.99,
       "toppings": null,
       "aliases": null,
@@ -1002,7 +1291,8 @@
       "category": "Grilled Dinners",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "21fcab47-2c62-47b3-aec8-7a85781cef3b.webp",
+      "image_display_size": "212px",
       "price": 18.99,
       "toppings": null,
       "aliases": null,
@@ -1018,7 +1308,8 @@
       "category": "Grilled Dinners",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "9965a81d-b073-4867-9889-a734ea1dbf78.webp",
+      "image_display_size": "212px",
       "price": 16.99,
       "toppings": null,
       "aliases": null,
@@ -1034,7 +1325,8 @@
       "category": "Grilled Dinners",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "c6a7b901-16d3-451b-82de-1e47315c0601.webp",
+      "image_display_size": "212px",
       "price": 16.99,
       "toppings": null,
       "aliases": null,
@@ -1050,7 +1342,8 @@
       "category": "Seafood Entrees",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "3ca061d4-6faf-410f-920f-561575210ba0.webp",
+      "image_display_size": "212px",
       "price": 16.99,
       "toppings": null,
       "aliases": null,
@@ -1063,7 +1356,8 @@
       "category": "Seafood Entrees",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "63438930-42b1-4c2c-be06-90e5fb89eb6c.webp",
+      "image_display_size": "212px",
       "price": 15.99,
       "toppings": null,
       "aliases": null,
@@ -1076,7 +1370,8 @@
       "category": "Salads",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "da536051-6f2c-4953-a377-6d1dc4ef397a.webp",
+      "image_display_size": "212px",
       "price": 12.99,
       "toppings": null,
       "aliases": null,
@@ -1092,7 +1387,8 @@
       "category": "Salads",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "9bbfe229-8adc-4f12-b0a9-d7884cf7871f.webp",
+      "image_display_size": "212px",
       "price": 13.99,
       "toppings": null,
       "aliases": null,
@@ -1108,7 +1404,8 @@
       "category": "Salads",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "3c2c780a-d57c-4146-92ac-1d357eb150e4.webp",
+      "image_display_size": "212px",
       "price": 10.99,
       "toppings": null,
       "aliases": null,
@@ -1124,7 +1421,8 @@
       "category": "Salads",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "fdb961c3-4661-49b8-93c0-8931f8a08896.webp",
+      "image_display_size": "212px",
       "price": 5.75,
       "toppings": null,
       "aliases": null,
@@ -1140,7 +1438,8 @@
       "category": "Seafood Gumbo",
       "description": null,
       "size": "cup",
-      "image_display_size": "off",
+      "image_filename": "7dd923f9-15dd-4f61-bef1-6cac78686287.webp",
+      "image_display_size": "212px",
       "price": 9.99,
       "toppings": null,
       "aliases": null,
@@ -1153,7 +1452,8 @@
       "category": "Seafood Gumbo",
       "description": null,
       "size": "bowl",
-      "image_display_size": "off",
+      "image_filename": "e18bbb8b-fbdc-4aec-bb4b-fde5176a9c75.webp",
+      "image_display_size": "212px",
       "price": 10.99,
       "toppings": null,
       "aliases": null,
@@ -1166,7 +1466,8 @@
       "category": "Crawfish Etouffee",
       "description": null,
       "size": "cup",
-      "image_display_size": "off",
+      "image_filename": "057bd60d-f7c3-4164-bff8-65322ce5945a.webp",
+      "image_display_size": "212px",
       "price": 11.99,
       "toppings": null,
       "aliases": null,
@@ -1179,7 +1480,8 @@
       "category": "Crawfish Etouffee",
       "description": null,
       "size": "bowl",
-      "image_display_size": "off",
+      "image_filename": "625cdf15-6bc8-4bc5-9b63-4b8213e7705a.webp",
+      "image_display_size": "212px",
       "price": 13.99,
       "toppings": null,
       "aliases": null,
@@ -1192,9 +1494,12 @@
       "category": "Burgers & Sandwiches",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "030a0e43-20d8-4d32-94dc-71a56e58d123.webp",
+      "image_display_size": "212px",
       "price": 10.99,
-      "toppings": null,
+      "toppings": [
+        "Lettuce"
+      ],
       "aliases": null,
       "customization_group_ids": [
         "legacy-item-245-1-preparations-addition"
@@ -1208,7 +1513,8 @@
       "category": "Burgers & Sandwiches",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "1cc22df1-0301-4ced-b3d8-c045a4ae0fb8.webp",
+      "image_display_size": "212px",
       "price": 10.99,
       "toppings": null,
       "aliases": null,
@@ -1224,7 +1530,8 @@
       "category": "Po'Boys",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "b89bb81f-6a4a-4b9f-8a56-3d307a2d0346.webp",
+      "image_display_size": "212px",
       "price": 10.99,
       "toppings": null,
       "aliases": null,
@@ -1237,7 +1544,8 @@
       "category": "Po'Boys",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "745ff689-6656-4aae-a25d-a54f45487b93.webp",
+      "image_display_size": "212px",
       "price": 14.99,
       "toppings": null,
       "aliases": null,
@@ -1250,7 +1558,8 @@
       "category": "Po'Boys",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "985eebc4-1596-4653-b9d7-21942725210b.webp",
+      "image_display_size": "212px",
       "price": 12.99,
       "toppings": null,
       "aliases": null,
@@ -1263,7 +1572,8 @@
       "category": "Po'Boys",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "5746e83c-9a01-4438-92e5-2924a390ca4c.webp",
+      "image_display_size": "212px",
       "price": 9.99,
       "toppings": null,
       "aliases": null,
@@ -1276,7 +1586,8 @@
       "category": "Po'Boys",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "790f18c0-d08d-42f9-a81f-2164ce25b9bf.webp",
+      "image_display_size": "212px",
       "price": 11.99,
       "toppings": null,
       "aliases": null,
@@ -1292,7 +1603,8 @@
       "category": "Side Orders",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "b69b0fb8-88b1-490b-98e4-173b734595b8.webp",
+      "image_display_size": "212px",
       "price": 3.99,
       "toppings": null,
       "aliases": null,
@@ -1308,7 +1620,8 @@
       "category": "Side Orders",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "49b3072a-9d7c-4d20-b783-9868c0fb7055.webp",
+      "image_display_size": "212px",
       "price": 3.49,
       "toppings": null,
       "aliases": null,
@@ -1321,7 +1634,8 @@
       "category": "Side Orders",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "18384620-5456-4bd5-b206-8d6d449a6b75.webp",
+      "image_display_size": "212px",
       "price": 2.99,
       "toppings": null,
       "aliases": null,
@@ -1334,7 +1648,8 @@
       "category": "Side Orders",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "fd3aab2c-d77a-4dcc-a81c-17f52270f228.webp",
+      "image_display_size": "212px",
       "price": 5.99,
       "toppings": null,
       "aliases": null,
@@ -1347,7 +1662,8 @@
       "category": "Side Orders",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "35918442-a216-446b-b2b5-3104e3e9b727.webp",
+      "image_display_size": "212px",
       "price": 2.99,
       "toppings": null,
       "aliases": null,
@@ -1360,7 +1676,8 @@
       "category": "Side Orders",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "8e13d989-a14a-4ba1-b640-92eabc3546e4.webp",
+      "image_display_size": "212px",
       "price": 3.99,
       "toppings": null,
       "aliases": null,
@@ -1376,7 +1693,8 @@
       "category": "Side Orders",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "bed7240c-1679-4362-878d-18e2b3f0aebe.webp",
+      "image_display_size": "212px",
       "price": 3.99,
       "toppings": null,
       "aliases": null,
@@ -1389,7 +1707,8 @@
       "category": "Salads",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "28a4ca55-0928-4cc4-adb4-ffbb732d7d02.webp",
+      "image_display_size": "212px",
       "price": 4.99,
       "toppings": null,
       "aliases": null,
@@ -1405,7 +1724,8 @@
       "category": "Side Orders",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "016b8b4e-3469-4eea-a25f-6058af59404f.webp",
+      "image_display_size": "212px",
       "price": 2.99,
       "toppings": null,
       "aliases": null,
@@ -1418,7 +1738,8 @@
       "category": "Side Orders",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "0241dee3-7114-4f73-b4fb-d9dae759a9c3.webp",
+      "image_display_size": "212px",
       "price": 5.99,
       "toppings": null,
       "aliases": null,
@@ -1431,7 +1752,8 @@
       "category": "Side Orders",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "32f6674f-b746-4742-8a17-edfb14d04d56.webp",
+      "image_display_size": "212px",
       "price": 2.99,
       "toppings": null,
       "aliases": null,
@@ -1444,7 +1766,8 @@
       "category": "Dessert",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "f7804f2c-c833-4d4d-9369-5e0936df934c.webp",
+      "image_display_size": "212px",
       "price": 4.99,
       "toppings": null,
       "aliases": null,
@@ -1457,7 +1780,8 @@
       "category": "Kids Menu",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "8f854432-f77a-4390-b766-0a728249ad92.webp",
+      "image_display_size": "212px",
       "price": 9.99,
       "toppings": null,
       "aliases": null,
@@ -1470,7 +1794,8 @@
       "category": "Kids Menu",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "6fe664bf-b9b2-425f-a564-663d97d5d1b2.webp",
+      "image_display_size": "212px",
       "price": 9.99,
       "toppings": null,
       "aliases": null,
@@ -1483,7 +1808,8 @@
       "category": "Kids Menu",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "44fc0cf1-579b-41d2-bd44-821fb425c895.webp",
+      "image_display_size": "212px",
       "price": 9.99,
       "toppings": null,
       "aliases": null,
@@ -1496,7 +1822,8 @@
       "category": "Weekday Specials",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "b0e0f2ae-9396-4f55-8b27-94ab5b9858e5.webp",
+      "image_display_size": "212px",
       "price": 11.99,
       "toppings": null,
       "aliases": null,
@@ -1509,7 +1836,8 @@
       "category": "Weekday Specials",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "84a548f2-47cc-4671-a442-ffd004722c56.webp",
+      "image_display_size": "212px",
       "price": 12.99,
       "toppings": null,
       "aliases": null,
@@ -1522,7 +1850,8 @@
       "category": "Weekday Specials",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "c15c4d63-4b86-48be-8664-7349c03aca26.webp",
+      "image_display_size": "212px",
       "price": 14.99,
       "toppings": null,
       "aliases": null,
@@ -1538,7 +1867,8 @@
       "category": "Weekday Specials",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "4c52ce51-5fa6-4e09-a703-94f655103d43.webp",
+      "image_display_size": "212px",
       "price": 11.99,
       "toppings": null,
       "aliases": null,
@@ -1551,7 +1881,8 @@
       "category": "Weekday Specials",
       "description": null,
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "cd814a73-1550-4e4e-823a-5e24f268eaa8.webp",
+      "image_display_size": "212px",
       "price": 13.99,
       "toppings": null,
       "aliases": null,
@@ -1564,7 +1895,8 @@
       "category": "Blue Plate Specials",
       "description": "Monday-Friday, 11:00 am-4:00 pm. Choose one entree and two sides.",
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "cd71db70-4bdd-4d39-8061-e9900822affb.webp",
+      "image_display_size": "212px",
       "price": 10.99,
       "toppings": null,
       "aliases": null,
@@ -1577,7 +1909,8 @@
       "category": "Blue Plate Specials",
       "description": "Monday-Thursday, 4:00 pm-9:00 pm. Choose one entree and two sides.",
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "119a6e9a-8d13-4fc8-ae97-365ff950c18e.webp",
+      "image_display_size": "212px",
       "price": 11.99,
       "toppings": null,
       "aliases": null,
@@ -1590,7 +1923,8 @@
       "category": "Burgers & Sandwiches",
       "description": "Double meat, American and Swiss cheese, grilled onions, grilled jalapeños, grilled mushrooms, mayonnaise, lettuce, and tomato.",
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "e405df56-2b3a-42aa-9cc7-6fe7e239c691.webp",
+      "image_display_size": "212px",
       "price": 14.39,
       "toppings": [
         "2 Beef Patties",
@@ -1616,7 +1950,8 @@
       "category": "Burgers & Sandwiches",
       "description": "Mayonnaise, mustard, lettuce, tomato, pickles, and onions.",
       "size": null,
-      "image_display_size": "off",
+      "image_filename": "6cb1110f-d5e8-4805-9d6e-93ed79136541.webp",
+      "image_display_size": "212px",
       "price": 9.59,
       "toppings": [
         "Mayo",
@@ -1634,13 +1969,13 @@
     },
     "247": {
       "id": 247,
-      "name": "Cheeseburger on Hamburger Bun",
+      "name": "Cheeseburger",
       "type": "burger",
       "category": "Burgers & Sandwiches",
       "description": "American cheese, mayonnaise, mustard, lettuce, tomato, pickles, and onions.",
       "size": null,
-      "image_filename": "e7e3c49b-affa-4d39-825e-eab60f9deb84.webp",
-      "image_display_size": "off",
+      "image_filename": "8aaa717e-d74e-4524-b02b-c5448e9e6a7f.webp",
+      "image_display_size": "212px",
       "price": 9.59,
       "toppings": [
         "American Cheese",
@@ -1657,28 +1992,41 @@
       ],
       "active": true
     },
-    "248": {
-      "id": 248,
-      "name": "Cheeseburger on Wheat Bun",
-      "type": "burger",
+    "249": {
+      "id": 249,
+      "name": "S.S.B.G Ultimate",
+      "type": "food",
       "category": "Burgers & Sandwiches",
-      "description": "American cheese, mayonnaise, mustard, lettuce, tomato, pickles, and onions.",
+      "description": "Bacon, Mushroom & Swiss Cheeseburger",
       "size": null,
-      "image_display_size": "off",
-      "price": 9.59,
+      "image_filename": "5463579a-143d-414c-b90b-d141af1d70de.webp",
+      "image_display_size": "212px",
+      "price": 9.99,
       "toppings": [
-        "American Cheese",
-        "Mayo",
-        "Mustard",
-        "Lettuce",
-        "Tomato",
-        "Pickles",
-        "Onion"
+        "Bacon",
+        "Mushroom",
+        "Swiss Cheese"
       ],
-      "aliases": null,
-      "customization_group_ids": [
-        "legacy-item-245-1-preparations-addition"
+      "aliases": [],
+      "active": true
+    },
+    "250": {
+      "id": 250,
+      "name": "S.S.B.G Chicken Club",
+      "type": "food",
+      "category": "Burgers & Sandwiches",
+      "description": "Bacon and Double Cheese, Lettuce and Tomatoe",
+      "size": null,
+      "image_filename": "db7d73a5-e7a4-49de-85e5-fdba3e9445c9.webp",
+      "image_display_size": "212px",
+      "price": 11.99,
+      "toppings": [
+        "bacon",
+        "2 Cheese",
+        "lettuce",
+        "tomatoe"
       ],
+      "aliases": [],
       "active": true
     }
   },

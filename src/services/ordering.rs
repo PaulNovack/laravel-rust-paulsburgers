@@ -67,11 +67,17 @@ pub struct MenuDisplaySettings {
     pub order_display_id: Option<u8>,
     #[serde(default = "default_rotation_interval_seconds")]
     pub rotation_interval_seconds: u16,
+    #[serde(default = "default_rotation_show_order")]
+    pub rotation_show_order: bool,
     pub displays: Vec<MenuDisplay>,
 }
 
 fn default_rotation_interval_seconds() -> u16 {
     10
+}
+
+fn default_rotation_show_order() -> bool {
+    true
 }
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq, Serialize)]

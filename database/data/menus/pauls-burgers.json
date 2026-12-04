@@ -32,54 +32,13 @@
     "Veggie Patty"
   ],
   "modifier_aliases": {
-    "Pepper Jack Cheese": [
-      "pepper jack",
-      "pepperjack",
-      "pepper jack cheese"
-    ],
-    "Chipotle Mayo": [
-      "chipotle mayo",
-      "chipotle mayonnaise"
-    ],
-    "Tomato": [
-      "tomato",
-      "tomatoes"
-    ],
-    "Caramelized Onions": [
-      "caramelized onion",
-      "caramelized onions"
-    ],
-    "Bacon": [
-      "bacon",
-      "crispy bacon"
-    ],
-    "Ranch Dressing": [
-      "ranch",
-      "ranch dressing"
-    ],
-    "Swiss Cheese": [
-      "swiss",
-      "swiss cheese"
-    ],
     "Mayo": [
       "mayo",
       "mayonnaise"
     ],
-    "Jalapeños": [
-      "jalapeño",
-      "jalapeno",
-      "jalapenos",
-      "jalapeños"
-    ],
-    "Onion": [
-      "onion",
-      "onions",
-      "grilled onion",
-      "grilled onions"
-    ],
-    "American Cheese": [
-      "american",
-      "american cheese"
+    "Tomato": [
+      "tomato",
+      "tomatoes"
     ],
     "Blue Cheese Crumbles": [
       "blue cheese",
@@ -87,13 +46,13 @@
       "bleu cheese",
       "bleu"
     ],
-    "Cheddar Cheese": [
-      "cheddar",
-      "cheddar cheese",
-      "cheese",
-      "extra cheddar",
-      "cherry cheese",
-      "chedder cheese"
+    "Bacon": [
+      "bacon",
+      "crispy bacon"
+    ],
+    "Swiss Cheese": [
+      "swiss",
+      "swiss cheese"
     ],
     "BBQ Sauce": [
       "bbq",
@@ -103,9 +62,50 @@
       "barbecue sauce",
       "barbeque sauce"
     ],
+    "Ranch Dressing": [
+      "ranch",
+      "ranch dressing"
+    ],
+    "Chipotle Mayo": [
+      "chipotle mayo",
+      "chipotle mayonnaise"
+    ],
+    "Cheddar Cheese": [
+      "cheddar",
+      "cheddar cheese",
+      "cheese",
+      "extra cheddar",
+      "cherry cheese",
+      "chedder cheese"
+    ],
+    "American Cheese": [
+      "american",
+      "american cheese"
+    ],
+    "Caramelized Onions": [
+      "caramelized onion",
+      "caramelized onions"
+    ],
     "Pickles": [
       "pickle",
       "pickles"
+    ],
+    "Pepper Jack Cheese": [
+      "pepper jack",
+      "pepperjack",
+      "pepper jack cheese"
+    ],
+    "Onion": [
+      "onion",
+      "onions",
+      "grilled onion",
+      "grilled onions"
+    ],
+    "Jalapeños": [
+      "jalapeño",
+      "jalapeno",
+      "jalapenos",
+      "jalapeños"
     ]
   },
   "speech_replacements": [
@@ -411,6 +411,7 @@
   "display_settings": {
     "order_display_id": 1,
     "rotation_interval_seconds": 8,
+    "rotation_show_order": true,
     "displays": [
       {
         "id": 1,
@@ -503,6 +504,8 @@
     "accent_color": "#FFEDD5",
     "background_color": "#FAFAFA",
     "surface_color": "#FFFFFF",
+    "category_text_color": "#18181B",
+    "item_name_text_color": "#18181B",
     "layout": "classic",
     "item_columns": 4,
     "speech_display_scale": "normal",
@@ -910,7 +913,7 @@
       "description": null,
       "size": null,
       "image_filename": "ab62d45a-473a-4969-aa25-848924dc26a8.webp",
-      "image_display_size": "212px",
+      "image_display_size": "64px",
       "price": 7.49,
       "toppings": [
         "Beef Patty",
