@@ -19,6 +19,7 @@ if [ ! -f .env.docker ]; then
     cat > .env.docker <<EOF
 APP_PORT=8000
 APP_KEY=base64:$app_key
+VOICE_SERVICES_ENABLED=false
 MYSQL_ROOT_PASSWORD=$mysql_root_password
 MYSQL_PASSWORD=$mysql_password
 ADMIN_NAME=Docker Admin

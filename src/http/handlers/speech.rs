@@ -24,6 +24,13 @@ pub async fn transcribe(
     speech: Section<Speech>,
     Valid(input): Valid<TranscribeAudio>,
 ) -> laravel::Result<(StatusCode, Json<Value>)> {
+    if !speech.voice_services_enabled {
+        return Ok((
+            StatusCode::NOT_FOUND,
+            Json(json!({ "error": "Voice services are disabled." })),
+        ));
+    }
+
     let bytes = input.audio.bytes().await?;
     match speech_service::transcribe(bytes, speech.whisper_model_path.clone(), speech.whisper_threads).await {
         Ok(text) => Ok((StatusCode::OK, Json(json!({ "text": text })))),
@@ -35,6 +42,16 @@ pub async fn speak(
     speech: Section<Speech>,
     Valid(input): Valid<SpeakText>,
 ) -> (StatusCode, [(&'static str, &'static str); 1], Vec<u8>) {
+    if !speech.voice_services_enabled {
+        return (
+            StatusCode::NOT_FOUND,
+            [("content-type", "application/json")],
+            json!({ "error": "Voice services are disabled." })
+                .to_string()
+                .into_bytes(),
+        );
+    }
+
     match speech_service::synthesize(
         input.text,
         speech.piper_model_path.clone(),

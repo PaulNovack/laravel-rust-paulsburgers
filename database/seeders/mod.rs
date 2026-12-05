@@ -133,6 +133,8 @@ struct MenuDataItem {
     image_filename: Option<String>,
     #[serde(default = "default_image_display_size")]
     image_display_size: String,
+    #[serde(default)]
+    image_as_background: Option<bool>,
     price: f64,
     toppings: Option<Vec<String>>,
     #[serde(default)]
@@ -358,6 +360,7 @@ async fn seed_menus(filter: Option<(&str, &str)>) -> laravel::Result<()> {
             .items
             .into_values()
             .map(|item| {
+                let image_as_background = item.image_as_background.unwrap_or(false);
                 let item_number = item_numbers
                     .get(&(restaurant_slug.clone(), item.id))
                     .copied()
@@ -432,6 +435,7 @@ async fn seed_menus(filter: Option<(&str, &str)>) -> laravel::Result<()> {
                     order_in_group: item.order_in_group,
                     image_filename: item.image_filename,
                     image_display_size: item.image_display_size,
+                    image_as_background: image_as_background,
                     price: price,
                     customization_groups: customization_groups,
                     toppings: toppings,
@@ -463,6 +467,7 @@ async fn seed_menus(filter: Option<(&str, &str)>) -> laravel::Result<()> {
                     "order_in_group",
                     "image_filename",
                     "image_display_size",
+                    "image_as_background",
                     "price",
                     "customization_groups",
                     "toppings",

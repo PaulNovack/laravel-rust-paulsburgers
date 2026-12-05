@@ -8,7 +8,9 @@ import {
     menuSectionTitle,
     moveNoneOptionsLast,
 } from '../menuSections';
-import { menuDisplaySizing, type MenuDisplayScale } from '../menuDisplaySizing';
+import type { MenuDisplayScale } from '../menuDisplaySizing';
+import { menuFontStyle, useMenuGoogleFonts } from '../menuFonts';
+import { customizationGroupFontScaleZoom, type CustomizationGroupFontScale } from '../customizationGroupFontScale';
 import {
     defaultCustomizationQuantities,
     isQuantityOption,
@@ -20,6 +22,7 @@ import {
     quantityMinimum,
     type CustomizationQuantities,
 } from '../customizationQuantities';
+import { KioskFitWarning, useKioskViewport } from '../kioskViewport';
 import { isNonSpeechTranscription, stripTranscriptionArtifacts, transcribeAudio } from '../voice';
 
 interface MenuItem {
@@ -33,6 +36,7 @@ interface MenuItem {
     size: string | null;
     image_filename: string | null;
     image_display_size: string;
+    image_as_background: boolean;
     price: string | number;
     toppings: string[];
     customization_groups: MenuCustomizationGroup[] | null;
@@ -99,10 +103,15 @@ interface Props {
         surface_color: string;
         category_text_color: string;
         item_name_text_color: string;
+        item_label_background_color: string;
+        item_label_background_mode: 'color' | 'overlay';
+        display_item_number: boolean;
+        order_panel_font: number;
+        other_panel_font: number;
         layout: string;
         item_columns: number;
         speech_display_scale: MenuDisplayScale;
-        customization_group_font_scale: 'small' | 'medium' | 'large';
+        customization_group_font_scale: CustomizationGroupFontScale;
     };
     menuItems: MenuItem[];
     orderMenuItems: MenuItem[];
@@ -112,6 +121,7 @@ interface Props {
     listItems: ShoppingListLine[];
     activeTab: 'order' | 'list';
     speechOnly: boolean;
+    voiceServicesEnabled: boolean;
     displayOnly: boolean;
     assignedDisplay: boolean;
     categorical: boolean;
@@ -137,6 +147,7 @@ interface CommandResponse<T> {
 type MenuLayout = 'classic' | 'compact' | 'cards';
 
 type MenuTheme = CSSProperties & {
+    '--font-sans': string;
     '--menu-primary': string;
     '--menu-accent': string;
     '--menu-background': string;
@@ -149,12 +160,6 @@ function menuItemImageUrl(restaurantSlug: string, filename: string) {
     return `/storage/restaurants/${encodeURIComponent(restaurantSlug)}/menu-items/${encodeURIComponent(filename)}`;
 }
 
-const customizationGroupScales = {
-    small: 1,
-    medium: 1.15,
-    large: 1.3,
-} as const;
-
 export default function BurgerJoint({
     restaurant,
     menu,
@@ -166,6 +171,7 @@ export default function BurgerJoint({
     listItems: initialList,
     activeTab,
     speechOnly,
+    voiceServicesEnabled,
     displayOnly,
     assignedDisplay,
     categorical,
@@ -178,18 +184,14 @@ export default function BurgerJoint({
     voiceSilencePollIntervalMs,
     voiceMaxSegmentDurationMs,
 }: Props) {
+    const { pageRef, hasOverflow } = useKioskViewport();
     const menuPath = `/restaurants/${encodeURIComponent(restaurant.slug)}/menus/${encodeURIComponent(menu.slug)}`;
+    useMenuGoogleFonts(menu.order_panel_font, menu.other_panel_font);
     const hasOrderPanel = speechOnly || (!rotationMode && (activeTab === 'list' ? !displayOnly : showOrderPanel));
     const usesSpeechLayout = speechOnly || rotationMode;
-    const usesDisplaySizing = usesSpeechLayout || (activeTab === 'order' && !displayOnly);
     const compactDisplayGrid = assignedDisplay || rotationMode;
-    const itemColumns = itemColumnClass(
-        compactDisplayGrid ? Math.min(menu.item_columns, 5) : menu.item_columns,
-        usesSpeechLayout,
-        compactDisplayGrid,
-    );
-    const displaySizing = menuDisplaySizing[menu.speech_display_scale];
-    const customizationGroupScale = customizationGroupScales[menu.customization_group_font_scale];
+    const itemColumns = itemColumnClass(menu.item_columns, usesSpeechLayout, compactDisplayGrid);
+    const customizationGroupScale = customizationGroupFontScaleZoom[menu.customization_group_font_scale];
     const [orderItems, setOrderItems] = useState(initialOrder);
     const [listItems, setListItems] = useState(initialList);
     const [orderCommand, setOrderCommand] = useState('');
@@ -252,6 +254,7 @@ export default function BurgerJoint({
         }) ?? true;
     const layout = menuLayout(menu.layout);
     const theme: MenuTheme = {
+        ...menuFontStyle(menu.other_panel_font),
         '--menu-primary': safeColor(menu.primary_color, '#C2410C'),
         '--menu-accent': safeColor(menu.accent_color, '#FFEDD5'),
         '--menu-background': safeColor(menu.background_color, '#FAFAFA'),
@@ -358,8 +361,8 @@ export default function BurgerJoint({
     }, [initialOrder]);
 
     useEffect(() => {
-        if (speechOnly) void startRecording();
-    }, [speechOnly]);
+        if (speechOnly && voiceServicesEnabled) void startRecording();
+    }, [speechOnly, voiceServicesEnabled]);
 
     useEffect(() => {
         if (activeTab !== 'order') return;
@@ -978,6 +981,11 @@ export default function BurgerJoint({
     }
 
     async function transcribe(blob: Blob, fileName: string) {
+        if (!voiceServicesEnabled) {
+            setError('Voice services are disabled.');
+            return;
+        }
+
         setBusy(true);
         setError('');
         try {
@@ -1007,6 +1015,11 @@ export default function BurgerJoint({
     }
 
     async function startRecording() {
+        if (!voiceServicesEnabled) {
+            setError('Voice services are disabled.');
+            return;
+        }
+
         setError('');
         if (listeningRef.current) return;
         const sessionId = listeningSessionRef.current + 1;
@@ -1162,6 +1175,11 @@ export default function BurgerJoint({
     }
 
     async function speak(text: string, clearPreviousError = true) {
+        if (!voiceServicesEnabled) {
+            if (clearPreviousError) setError('Voice services are disabled.');
+            return;
+        }
+
         if (clearPreviousError) setError('');
         try {
             const response = await fetch('/api/speak', {
@@ -1218,12 +1236,16 @@ export default function BurgerJoint({
 
     return (
         <main
+            ref={pageRef}
             data-menu-layout={layout}
             data-display-mode={rotationMode ? 'rotation' : speechOnly ? 'speech' : displayOnly ? 'menu' : 'touch'}
+            data-display-scale={menu.speech_display_scale}
+            data-display-density={compactDisplayGrid ? 'compact' : 'regular'}
             data-rotation-screen={rotationDisplay?.id}
             style={theme}
-            className={`bj-menu-theme relative flex min-h-screen w-full flex-col ${pageHeaderVisible && !speechOnly ? 'gap-4' : 'gap-1'} overflow-x-hidden px-3 py-3 text-zinc-900 sm:px-4 ${rotationMode ? 'pt-6' : ''} lg:h-dvh lg:min-h-0 lg:overflow-hidden ${pageHeaderVisible && !speechOnly && layout === 'compact' ? 'lg:gap-3' : ''}`}
+            className={`bj-kiosk-viewport bj-menu-theme bj-responsive-menu relative flex h-dvh min-h-0 w-full flex-col ${pageHeaderVisible && !speechOnly ? 'gap-4' : 'gap-1'} overflow-hidden px-3 py-3 text-zinc-900 sm:px-4 ${rotationMode ? 'pt-6' : ''} ${pageHeaderVisible && !speechOnly && layout === 'compact' ? 'lg:gap-3' : ''}`}
         >
+            <KioskFitWarning visible={hasOverflow} />
             {rotationMode && rotationDisplay && (
                 <span className="pointer-events-none absolute right-3 top-2 z-10 rounded bg-white/70 px-1 py-0.5 text-[10px] leading-none text-zinc-700">
                     Screen {rotationDisplay.id}
@@ -1260,12 +1282,14 @@ export default function BurgerJoint({
                             >
                                 Shopping list
                             </Link>
-                            <Link
-                                href={`${menuPath}/speakorder`}
-                                className="bj-theme-accent flex min-h-11 items-center rounded-lg px-4 py-2 font-semibold"
-                            >
-                                Speech-only view
-                            </Link>
+                            {voiceServicesEnabled && (
+                                <Link
+                                    href={`${menuPath}/speakorder`}
+                                    className="bj-theme-accent flex min-h-11 items-center rounded-lg px-4 py-2 font-semibold"
+                                >
+                                    Speech-only view
+                                </Link>
+                            )}
                         </nav>
                     </header>
                     <button
@@ -1307,14 +1331,15 @@ export default function BurgerJoint({
             )}
 
             <section
-                className={`grid gap-4 ${compactDisplayGrid ? 'md:min-h-0 md:flex-1' : 'lg:min-h-0 lg:flex-1'} ${hasOrderPanel ? (compactDisplayGrid ? 'md:grid-cols-[minmax(20rem,0.36fr)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(20rem,0.36fr)_minmax(0,1fr)]') : 'grid-cols-1'}`}
+                className={`grid min-h-0 flex-1 gap-4 ${hasOrderPanel ? 'grid-rows-[minmax(0,0.4fr)_minmax(0,0.6fr)]' : 'grid-rows-1'} ${hasOrderPanel ? (compactDisplayGrid ? 'md:grid-cols-[minmax(20rem,0.36fr)_minmax(0,1fr)] md:grid-rows-1' : 'lg:grid-cols-[minmax(20rem,0.36fr)_minmax(0,1fr)] lg:grid-rows-1') : 'grid-cols-1'}`}
             >
                 {hasOrderPanel && (
-                    <div
-                        className={`space-y-4 ${compactDisplayGrid ? 'md:min-h-0 md:overflow-y-auto' : 'lg:min-h-0 lg:overflow-y-auto'}`}
-                    >
+                    <div data-kiosk-fit-check className="min-h-0 overflow-hidden space-y-4">
                         {activeTab === 'order' ? (
-                            <section className="bj-theme-border bj-theme-surface rounded-2xl border p-5 shadow-sm">
+                            <section
+                                style={menuFontStyle(menu.order_panel_font)}
+                                className="bj-theme-border bj-theme-surface rounded-2xl border p-5 shadow-sm"
+                            >
                                 <div className="flex items-center justify-between gap-3">
                                     <h2 className="text-xl font-bold">Your order</h2>
                                     {!displayOnly && (
@@ -1487,7 +1512,7 @@ export default function BurgerJoint({
                             </section>
                         )}
 
-                        {speechOnly && (
+                        {speechOnly && voiceServicesEnabled && (
                             <section className="bj-theme-border bj-theme-surface rounded-2xl border p-5 shadow-sm">
                                 <h2 className="text-lg font-bold">Voice ordering</h2>
                                 <p role="status" className="mt-2 text-sm text-zinc-600">
@@ -1545,40 +1570,42 @@ export default function BurgerJoint({
                                     </button>
                                 </form>
 
-                                <div className="mt-4 flex flex-wrap items-center gap-3">
-                                    <button
-                                        type="button"
-                                        disabled={busy && !recording}
-                                        onClick={() => (recording ? stopRecording() : void startRecording())}
-                                        className={`min-h-11 rounded-lg px-4 py-2 font-semibold text-white disabled:opacity-50 ${recording ? 'bg-red-700' : 'bg-emerald-700'}`}
-                                    >
-                                        {recording ? 'Stop listening' : 'Start voice command'}
-                                    </button>
-                                    <span className="text-sm text-zinc-600">
-                                        {recording
-                                            ? 'Listening continuously; each pause submits a command. Click Stop listening when finished.'
-                                            : 'Start listening, speak naturally, and stop when finished.'}
-                                    </span>
-                                    <label className="text-sm font-medium">
-                                        Upload audio
-                                        <input
-                                            className="ml-2 max-w-56 text-sm"
-                                            type="file"
-                                            accept="audio/*"
-                                            disabled={busy}
-                                            onChange={(event) => {
-                                                const file = event.target.files?.[0];
-                                                if (file) void transcribe(file, file.name);
-                                                event.currentTarget.value = '';
-                                            }}
-                                        />
-                                    </label>
-                                    {heard && <span className="text-sm text-zinc-600">Heard: {heard}</span>}
-                                </div>
+                                {voiceServicesEnabled && (
+                                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                                        <button
+                                            type="button"
+                                            disabled={busy && !recording}
+                                            onClick={() => (recording ? stopRecording() : void startRecording())}
+                                            className={`min-h-11 rounded-lg px-4 py-2 font-semibold text-white disabled:opacity-50 ${recording ? 'bg-red-700' : 'bg-emerald-700'}`}
+                                        >
+                                            {recording ? 'Stop listening' : 'Start voice command'}
+                                        </button>
+                                        <span className="text-sm text-zinc-600">
+                                            {recording
+                                                ? 'Listening continuously; each pause submits a command. Click Stop listening when finished.'
+                                                : 'Start listening, speak naturally, and stop when finished.'}
+                                        </span>
+                                        <label className="text-sm font-medium">
+                                            Upload audio
+                                            <input
+                                                className="ml-2 max-w-56 text-sm"
+                                                type="file"
+                                                accept="audio/*"
+                                                disabled={busy}
+                                                onChange={(event) => {
+                                                    const file = event.target.files?.[0];
+                                                    if (file) void transcribe(file, file.name);
+                                                    event.currentTarget.value = '';
+                                                }}
+                                            />
+                                        </label>
+                                        {heard && <span className="text-sm text-zinc-600">Heard: {heard}</span>}
+                                    </div>
+                                )}
                             </section>
                         )}
 
-                        {!speechOnly && !displayOnly && (
+                        {voiceServicesEnabled && !speechOnly && !displayOnly && (
                             <section className="bj-theme-border bj-theme-surface rounded-2xl border p-5 shadow-sm">
                                 <h2 className="text-lg font-bold">Speak a response</h2>
                                 <p className="mt-1 text-sm text-zinc-600">
@@ -1604,7 +1631,8 @@ export default function BurgerJoint({
                 )}
 
                 <aside
-                    className={`bj-theme-border bj-theme-surface rounded-2xl border shadow-sm ${compactDisplayGrid ? 'md:min-h-0 md:overflow-y-auto' : 'lg:min-h-0 lg:overflow-y-auto'} ${displayOnly ? 'p-3' : 'p-2'}`}
+                    data-kiosk-fit-check
+                    className={`bj-theme-border bj-theme-surface min-h-0 overflow-hidden rounded-2xl border shadow-sm ${rotationMode ? 'flex flex-col' : ''} ${displayOnly ? 'p-3' : 'p-2'}`}
                 >
                     {categorical && (
                         <nav aria-label="Menu categories" className="mb-3">
@@ -1626,7 +1654,7 @@ export default function BurgerJoint({
                             </div>
                         </nav>
                     )}
-                    <div className={`grid gap-1 ${itemColumns}`}>
+                    <div className={`grid min-h-0 gap-1 ${rotationMode ? 'flex-1 auto-rows-fr' : ''} ${itemColumns}`}>
                         {menuSections.map(({ key, title, groups }, index) => {
                             const sectionGrid = menuSectionGridClass(
                                 groups.length,
@@ -1642,7 +1670,7 @@ export default function BurgerJoint({
                                     className={`${compactDisplayGrid ? 'contents' : sectionGrid.span} min-w-0 ${displayOnly ? 'bj-menu-category' : ''}`}
                                 >
                                     <h3
-                                        className={`${compactDisplayGrid ? 'hidden' : ''} bj-menu-category-heading bj-theme-divider mb-1 border-b pb-0.5 font-semibold capitalize leading-5 ${usesDisplaySizing ? displaySizing.categoryHeading : displayOnly ? 'text-base' : 'text-xs'}`}
+                                        className={`${compactDisplayGrid ? 'hidden' : ''} bj-menu-category-heading bj-theme-divider mb-1 border-b pb-0.5 font-semibold capitalize`}
                                     >
                                         {title}
                                     </h3>
@@ -1655,18 +1683,31 @@ export default function BurgerJoint({
                                             const imageItem = group.items.find(
                                                 (item) => item.image_filename && item.image_display_size !== 'off',
                                             );
+                                            const usesBackgroundImage = Boolean(
+                                                imageItem?.image_filename && imageItem.image_as_background,
+                                            );
 
                                             return (
                                                 <li
                                                     key={group.key}
-                                                    className={`bj-theme-border bj-theme-surface flex h-full min-w-0 flex-col rounded-lg border ${compactDisplayGrid ? 'p-0.5' : usesDisplaySizing ? displaySizing.tilePadding : displayOnly ? 'p-0.5' : 'p-1'}`}
+                                                    className={`bj-menu-item-tile bj-theme-border bj-theme-surface flex h-full min-h-0 min-w-0 flex-col rounded-lg border ${usesBackgroundImage ? 'bj-menu-item-background' : ''}`}
+                                                    style={
+                                                        usesBackgroundImage && imageItem?.image_filename
+                                                            ? {
+                                                                  backgroundImage: `linear-gradient(180deg, rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.62)), url("${menuItemImageUrl(restaurant.slug, imageItem.image_filename)}")`,
+                                                                  backgroundPosition: 'center, center',
+                                                                  backgroundRepeat: 'no-repeat, no-repeat',
+                                                                  backgroundSize: 'cover, cover',
+                                                              }
+                                                            : undefined
+                                                    }
                                                 >
                                                     {compactDisplayGrid && (
                                                         <p className="bj-menu-category-heading mb-0.5 text-[10px] font-semibold uppercase leading-3 tracking-wide">
                                                             {title}
                                                         </p>
                                                     )}
-                                                    {imageItem?.image_filename && (
+                                                    {imageItem?.image_filename && !usesBackgroundImage && (
                                                         <img
                                                             src={menuItemImageUrl(
                                                                 restaurant.slug,
@@ -1683,14 +1724,14 @@ export default function BurgerJoint({
                                                         />
                                                     )}
                                                     <p
-                                                        className={`bj-menu-item-name break-words font-medium ${compactDisplayGrid ? 'line-clamp-2 text-xs leading-4' : usesDisplaySizing ? displaySizing.itemName : displayOnly ? 'text-sm' : 'text-xs'}`}
+                                                        className={`bj-menu-item-name break-words font-medium ${compactDisplayGrid ? 'line-clamp-2' : ''}`}
                                                         title={group.name}
                                                     >
                                                         {group.name}
                                                     </p>
                                                     {group.details && !compactDisplayGrid && (
                                                         <p
-                                                            className={`bj-menu-item-details break-words text-zinc-600 ${usesDisplaySizing ? displaySizing.itemDetails : displayOnly ? 'text-xs leading-4' : 'text-[10px] leading-3'}`}
+                                                            className="bj-menu-item-details break-words text-zinc-600"
                                                             title={group.details}
                                                         >
                                                             {group.details}
@@ -1714,12 +1755,27 @@ export default function BurgerJoint({
                                                                     }
                                                                     aria-label={`${item.customization_groups?.length ? 'Customize' : 'Add'} #${item.item_number} ${item.size ? `${item.size} ` : ''}${group.name}`}
                                                                     title={`${item.customization_groups?.length ? 'Customize' : 'Add'} #${item.item_number} ${item.size ? `${item.size} ` : ''}${group.name}`}
-                                                                    className={`bj-menu-item-label bj-theme-accent flex ${compactDisplayGrid ? 'min-h-6' : 'min-h-8'} min-w-14 items-center justify-between gap-1 rounded-md px-1 py-0.5 font-semibold disabled:opacity-50 ${usesSpeechLayout && !compactDisplayGrid ? 'w-full' : 'flex-1'} ${compactDisplayGrid ? 'text-[10px] leading-3' : usesDisplaySizing ? displaySizing.itemOptions : 'text-[10px] leading-3'}`}
+                                                                    className={`bj-menu-item-label ${usesBackgroundImage ? 'text-white' : 'bj-theme-accent'} flex min-w-14 items-center justify-between gap-1 rounded-md px-1 py-0.5 font-semibold disabled:opacity-50 ${usesSpeechLayout && !compactDisplayGrid ? 'w-full' : 'flex-1'}`}
+                                                                    style={
+                                                                        usesBackgroundImage &&
+                                                                        menu.item_label_background_mode === 'color'
+                                                                            ? {
+                                                                                  backgroundColor: colorWithOpacity(
+                                                                                      menu.item_label_background_color,
+                                                                                      0.6,
+                                                                                  ),
+                                                                              }
+                                                                            : undefined
+                                                                    }
                                                                 >
-                                                                    <span className="min-w-0">
-                                                                        #{item.item_number}
-                                                                        {item.size ? ` ${item.size}` : ''}
-                                                                    </span>
+                                                                    {(menu.display_item_number || item.size) && (
+                                                                        <span className="min-w-0">
+                                                                            {menu.display_item_number &&
+                                                                                `#${item.item_number}`}
+                                                                            {item.size &&
+                                                                                `${menu.display_item_number ? ' ' : ''}${item.size}`}
+                                                                        </span>
+                                                                    )}
                                                                     <span className="shrink-0">
                                                                         {money(Number(item.price))}
                                                                     </span>
@@ -1728,12 +1784,27 @@ export default function BurgerJoint({
                                                                 <span
                                                                     key={item.id}
                                                                     title={`${item.size ? `${item.size} ` : ''}${money(Number(item.price))}`}
-                                                                    className={`bj-menu-item-label bj-theme-accent flex ${compactDisplayGrid ? 'min-h-6' : 'min-h-8'} min-w-14 items-center justify-between gap-1 rounded-md px-1 py-0.5 font-semibold ${usesSpeechLayout && !compactDisplayGrid ? 'w-full' : 'flex-1'} ${compactDisplayGrid ? 'text-[10px] leading-3' : usesDisplaySizing ? displaySizing.itemOptions : displayOnly ? 'text-sm leading-5' : 'text-[10px] leading-3'}`}
+                                                                    className={`bj-menu-item-label ${usesBackgroundImage ? 'text-white' : 'bj-theme-accent'} flex min-w-14 items-center justify-between gap-1 rounded-md px-1 py-0.5 font-semibold ${usesSpeechLayout && !compactDisplayGrid ? 'w-full' : 'flex-1'}`}
+                                                                    style={
+                                                                        usesBackgroundImage &&
+                                                                        menu.item_label_background_mode === 'color'
+                                                                            ? {
+                                                                                  backgroundColor: colorWithOpacity(
+                                                                                      menu.item_label_background_color,
+                                                                                      0.6,
+                                                                                  ),
+                                                                              }
+                                                                            : undefined
+                                                                    }
                                                                 >
-                                                                    <span className="min-w-0">
-                                                                        #{item.item_number}
-                                                                        {item.size ? ` ${item.size}` : ''}
-                                                                    </span>
+                                                                    {(menu.display_item_number || item.size) && (
+                                                                        <span className="min-w-0">
+                                                                            {menu.display_item_number &&
+                                                                                `#${item.item_number}`}
+                                                                            {item.size &&
+                                                                                `${menu.display_item_number ? ' ' : ''}${item.size}`}
+                                                                        </span>
+                                                                    )}
                                                                     <span className="shrink-0">
                                                                         {money(Number(item.price))}
                                                                     </span>
@@ -1757,7 +1828,8 @@ export default function BurgerJoint({
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="customization-title"
-                        className="bj-theme-surface bj-theme-border max-h-[85dvh] w-full max-w-xl overflow-y-auto rounded-2xl border p-5 shadow-xl"
+                        data-kiosk-fit-check
+                        className="bj-theme-surface bj-theme-border max-h-[85dvh] w-full max-w-xl overflow-hidden rounded-2xl border p-5 shadow-xl"
                         style={{
                             zoom: customizationGroupScale,
                             maxHeight: `${85 / customizationGroupScale}dvh`,
@@ -2151,6 +2223,14 @@ function isSpeechOnlyViewCommand(text: string): boolean {
 
 function safeColor(value: string, fallback: string): string {
     return /^#[\da-f]{6}$/i.test(value) ? value : fallback;
+}
+
+function colorWithOpacity(value: string, opacity: number): string {
+    const color = safeColor(value, '#000000');
+    const red = Number.parseInt(color.slice(1, 3), 16);
+    const green = Number.parseInt(color.slice(3, 5), 16);
+    const blue = Number.parseInt(color.slice(5, 7), 16);
+    return `rgba(${red}, ${green}, ${blue}, ${opacity})`;
 }
 
 function customizationPrompt(item: MenuItem, missingGroupNames: string[]): string {

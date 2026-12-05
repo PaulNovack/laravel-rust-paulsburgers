@@ -15,7 +15,7 @@ interface OrderLine {
 interface HistoricalOrder {
     id: number;
     menu_name: string;
-    status: 'submitted' | 'cancelled';
+    status: 'submitted' | 'completed' | 'cancelled';
     items: OrderLine[];
     created_at: string;
 }
@@ -26,10 +26,18 @@ interface Props {
         slug: string;
     };
     orders: HistoricalOrder[];
+    statusFilter: 'all' | 'submitted' | 'completed' | 'cancelled';
 }
 
-export default function Orders({ restaurant, orders }: Props) {
+export default function Orders({ restaurant, orders, statusFilter }: Props) {
     const menusUrl = `/admin/restaurants/${encodeURIComponent(restaurant.slug)}/menus`;
+    const ordersUrl = `/admin/restaurants/${encodeURIComponent(restaurant.slug)}/orders`;
+    const filters = [
+        ['all', 'All'],
+        ['submitted', 'Submitted'],
+        ['completed', 'Completed'],
+        ['cancelled', 'Cancelled'],
+    ] as const;
 
     return (
         <main className="mx-auto min-h-screen max-w-5xl space-y-8 px-4 py-10 text-zinc-900">
@@ -37,7 +45,7 @@ export default function Orders({ restaurant, orders }: Props) {
                 <div>
                     <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-700">Order history</p>
                     <h1 className="mt-2 text-3xl font-bold">{restaurant.name}</h1>
-                    <p className="mt-2 text-zinc-600">Showing the 100 most recent orders.</p>
+                    <p className="mt-2 text-zinc-600">Showing up to 100 most recent orders for the selected status.</p>
                 </div>
                 <button
                     type="button"
@@ -48,9 +56,26 @@ export default function Orders({ restaurant, orders }: Props) {
                 </button>
             </header>
 
+            <nav aria-label="Filter orders by status" className="flex flex-wrap gap-2">
+                {filters.map(([status, label]) => (
+                    <Link
+                        key={status}
+                        href={status === 'all' ? ordersUrl : `${ordersUrl}?status=${status}`}
+                        aria-current={statusFilter === status ? 'page' : undefined}
+                        className={`flex min-h-11 items-center rounded-md border px-4 font-semibold ${
+                            statusFilter === status
+                                ? 'border-orange-700 bg-orange-700 text-white'
+                                : 'border-zinc-300 bg-white text-zinc-800'
+                        }`}
+                    >
+                        {label}
+                    </Link>
+                ))}
+            </nav>
+
             {orders.length === 0 ? (
                 <p className="rounded-xl border border-orange-200 bg-white p-5 text-zinc-700">
-                    No submitted or cancelled orders yet.
+                    No orders found for this status.
                 </p>
             ) : (
                 <ul className="space-y-4">
@@ -67,10 +92,12 @@ export default function Orders({ restaurant, orders }: Props) {
                                     className={`rounded-full px-3 py-1 text-sm font-semibold ${
                                         order.status === 'submitted'
                                             ? 'bg-emerald-100 text-emerald-800'
-                                            : 'bg-zinc-100 text-zinc-700'
+                                            : order.status === 'completed'
+                                              ? 'bg-blue-100 text-blue-800'
+                                              : 'bg-zinc-100 text-zinc-700'
                                     }`}
                                 >
-                                    {order.status === 'submitted' ? 'Submitted' : 'Cancelled'}
+                                    {order.status[0].toUpperCase() + order.status.slice(1)}
                                 </span>
                             </div>
                             <ul className="mt-4 divide-y divide-zinc-200">
@@ -101,6 +128,21 @@ export default function Orders({ restaurant, orders }: Props) {
                                     </li>
                                 ))}
                             </ul>
+                            {order.status === 'submitted' && (
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        router.post(
+                                            `${ordersUrl}/${order.id}/complete${
+                                                statusFilter === 'all' ? '' : `?status=${statusFilter}`
+                                            }`,
+                                        )
+                                    }
+                                    className="mt-4 min-h-11 rounded-md bg-emerald-700 px-4 font-semibold text-white hover:bg-emerald-800"
+                                >
+                                    Mark as Completed
+                                </button>
+                            )}
                         </li>
                     ))}
                 </ul>

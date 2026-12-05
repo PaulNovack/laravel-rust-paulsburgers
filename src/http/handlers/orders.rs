@@ -139,7 +139,16 @@ pub async fn show_speak_order(
 ) -> laravel::Result<Page> {
     let context = ordering::menu_context(&restaurant_slug, &menu_slug).await?;
     let display = ordering::menu_display(&context.menu, 1)?;
-    page(session, context, "order", true, display, speech, None).await
+    page(
+        session,
+        context,
+        "order",
+        speech.voice_services_enabled,
+        display,
+        speech,
+        None,
+    )
+    .await
 }
 
 pub async fn show_display(
@@ -223,6 +232,7 @@ async fn page(
         ordering::order_display_id(&context.menu)?.is_some_and(|id| id == display_id)
     };
     if !display_only
+        && speech.voice_services_enabled
         && (speech.voice_silence_timeout_ms == 0
             || speech.voice_silence_poll_interval_ms == 0
             || speech.voice_max_segment_duration_ms == 0)
@@ -262,6 +272,7 @@ async fn page(
             listItems => ordering::shopping_list(&session, menu_id).await,
             activeTab => active_tab,
             speechOnly => speech_only,
+            voiceServicesEnabled => speech.voice_services_enabled,
             displayOnly => display_only,
             assignedDisplay => display.is_some(),
             categorical,

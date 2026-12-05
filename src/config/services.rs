@@ -8,6 +8,8 @@ pub struct Sentry {
 
 #[derive(Clone, Section)]
 pub struct Speech {
+    #[env("VOICE_SERVICES_ENABLED", default = false)]
+    pub voice_services_enabled: bool,
     #[env("WHISPER_MODEL_PATH", default = "storage/app/models/ggml-base.en.bin")]
     pub whisper_model_path: String,
     #[env("WHISPER_THREADS", default = 4)]

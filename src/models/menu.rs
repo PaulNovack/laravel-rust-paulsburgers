@@ -17,6 +17,16 @@ pub struct Menu {
     pub category_text_color: String,
     #[default]
     pub item_name_text_color: String,
+    #[default]
+    pub item_label_background_color: String,
+    #[default]
+    pub item_label_background_mode: String,
+    #[default]
+    pub display_item_number: bool,
+    #[default]
+    pub order_panel_font: i16,
+    #[default]
+    pub other_panel_font: i16,
     pub layout: String,
     #[default]
     pub item_columns: i8,

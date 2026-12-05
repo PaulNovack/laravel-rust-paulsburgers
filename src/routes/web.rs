@@ -1,7 +1,9 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
-use crate::http::handlers::{admin, auth, menu_editor, order_history, orders, shopping_list, welcome};
+use crate::http::handlers::{
+    admin, auth, menu_editor, order_completions, order_history, orders, shopping_list, welcome,
+};
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
@@ -17,6 +19,10 @@ pub fn routes(route: &mut Router) {
         route.post("/admin/restaurants", admin::create_restaurant);
         route.get("/admin/restaurants/{restaurant:slug}/menus", admin::menus);
         route.get("/admin/restaurants/{restaurant:slug}/orders", order_history::index);
+        route.post(
+            "/admin/restaurants/{restaurant:slug}/orders/{order}/complete",
+            order_completions::store,
+        );
         route.post("/admin/restaurants/{restaurant:slug}/menus", admin::create_menu);
         route.get(
             "/admin/restaurants/{restaurant:slug}/menus/{menu}/edit",

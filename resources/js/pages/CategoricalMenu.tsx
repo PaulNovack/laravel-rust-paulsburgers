@@ -2,7 +2,9 @@ import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 
 import { compareMenuText, compareOrderInGroup, moveNoneOptionsLast } from '../menuSections';
-import { menuDisplaySizing, type MenuDisplayScale } from '../menuDisplaySizing';
+import { menuFontStyle, useMenuGoogleFonts } from '../menuFonts';
+import { customizationGroupFontScaleZoom, type CustomizationGroupFontScale } from '../customizationGroupFontScale';
+import type { MenuDisplayScale } from '../menuDisplaySizing';
 import {
     defaultCustomizationQuantities,
     isQuantityOption,
@@ -24,6 +26,7 @@ interface MenuItem {
     size: string | null;
     image_filename: string | null;
     image_display_size: string;
+    image_as_background: boolean;
     price: string | number;
     toppings: string[];
     customization_groups: CustomizationGroup[] | null;
@@ -72,6 +75,9 @@ interface Props {
         surface_color: string;
         item_columns: number;
         speech_display_scale: MenuDisplayScale;
+        customization_group_font_scale: CustomizationGroupFontScale;
+        order_panel_font: number;
+        other_panel_font: number;
     };
     menuItems: MenuItem[];
     orderItems: OrderLine[];
@@ -88,13 +94,15 @@ interface OrderResponse {
 
 export default function CategoricalMenu({ restaurant, menu, menuItems, orderItems: initialOrder, taxRate }: Props) {
     const menuPath = `/restaurants/${encodeURIComponent(restaurant.slug)}/menus/${encodeURIComponent(menu.slug)}`;
-    const displaySizing = menuDisplaySizing[menu.speech_display_scale];
+    useMenuGoogleFonts(menu.order_panel_font, menu.other_panel_font);
+    const customizationGroupScale = customizationGroupFontScaleZoom[menu.customization_group_font_scale];
     const categories = [...new Set(menuItems.map((item) => item.category).filter(Boolean))].sort(compareMenuText);
     const [selectedCategory, setSelectedCategory] = useState(categories[0] ?? '');
     const [orderItems, setOrderItems] = useState(initialOrder);
     const [customizingItem, setCustomizingItem] = useState<MenuItem | null>(null);
     const [selections, setSelections] = useState<Record<string, string[]>>({});
     const [customizationQuantities, setCustomizationQuantities] = useState<CustomizationQuantities>({});
+    const [categoriesExpanded, setCategoriesExpanded] = useState(false);
     const [headerCollapsed, setHeaderCollapsed] = useState(false);
     const [busy, setBusy] = useState(false);
     const [notice, setNotice] = useState('');
@@ -278,23 +286,28 @@ export default function CategoricalMenu({ restaurant, menu, menuItems, orderItem
     }
 
     return (
-        <main className="min-h-screen bg-zinc-50 text-zinc-900">
+        <main
+            data-display-scale={menu.speech_display_scale}
+            data-display-density="regular"
+            style={menuFontStyle(menu.other_panel_font)}
+            className="bj-kiosk-viewport bj-kiosk-scrollable bj-responsive-menu flex flex-col bg-zinc-50 text-zinc-900"
+        >
             <header
                 id="categorical-page-header"
                 hidden={headerCollapsed}
-                className="border-b border-orange-200 bg-white px-4 py-5"
+                className="shrink-0 border-b border-orange-200 bg-white px-2 py-1.5"
             >
                 <div className="mx-auto max-w-screen-2xl">
-                    <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-700">
+                            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-orange-700">
                                 {restaurant.name}
                             </p>
-                            <h1 className="mt-1 text-3xl font-bold">{menu.name}</h1>
+                            <h1 className="text-xl font-bold">{menu.name}</h1>
                         </div>
                         <Link
                             href={`${menuPath}/order`}
-                            className="flex min-h-11 items-center rounded-lg bg-orange-700 px-4 py-2 font-semibold text-white"
+                            className="flex min-h-9 items-center rounded-lg bg-orange-700 px-3 py-1.5 text-sm font-semibold text-white"
                         >
                             Open ordering page
                         </Link>
@@ -302,47 +315,79 @@ export default function CategoricalMenu({ restaurant, menu, menuItems, orderItem
                 </div>
             </header>
 
-            <div className="mx-auto grid max-w-screen-2xl gap-5 p-4 lg:grid-cols-[20rem_minmax(0,1fr)] lg:p-6">
+            <div className="mx-auto grid w-full max-w-screen-2xl flex-1 grid-rows-[auto_auto_minmax(0,1fr)] gap-2 p-1 lg:grid-cols-[14rem_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-2 lg:p-2">
                 <nav
                     aria-label="Menu categories"
-                    className="rounded-2xl border border-orange-200 bg-white p-4 lg:col-span-2"
+                    className="relative z-20 min-h-0 overflow-visible rounded-xl border border-orange-200 bg-white p-1.5 lg:col-span-2"
                 >
-                    <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
                         {categories.length === 0 ? (
-                            <p className="text-sm text-zinc-600">This menu has no categories yet.</p>
+                            <p className="px-2 text-sm text-zinc-600">This menu has no categories yet.</p>
                         ) : (
-                            <ul className="flex flex-1 flex-wrap gap-2">
-                                {categories.map((category) => (
-                                    <li key={category}>
-                                        <button
-                                            type="button"
-                                            aria-pressed={category === selectedCategory}
-                                            onClick={() => setSelectedCategory(category)}
-                                            className={`min-h-11 rounded-lg px-4 py-2 text-center font-semibold ${
-                                                category === selectedCategory
-                                                    ? 'bg-orange-700 text-white'
-                                                    : 'bg-orange-50 text-orange-950 hover:bg-orange-100'
-                                            }`}
-                                        >
-                                            {category}
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
+                            <div className="relative min-w-0 flex-1">
+                                <button
+                                    type="button"
+                                    aria-expanded={categoriesExpanded}
+                                    aria-controls="categorical-category-options"
+                                    aria-label={`Choose a category, currently ${selectedCategory || 'none selected'}`}
+                                    onClick={() => setCategoriesExpanded((expanded) => !expanded)}
+                                    className="flex min-h-10 w-full items-center justify-between gap-3 rounded-lg bg-orange-50 px-3 text-left"
+                                >
+                                    <span className="min-w-0 truncate">
+                                        <span className="mr-2 text-sm text-zinc-600">Choose category:</span>
+                                        <span className="font-semibold">{selectedCategory || 'Choose a category'}</span>
+                                    </span>
+                                    <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-orange-800">
+                                        Change
+                                        <span aria-hidden="true" className="text-lg leading-none">
+                                            {categoriesExpanded ? '−' : '+'}
+                                        </span>
+                                    </span>
+                                </button>
+                                {categoriesExpanded && (
+                                    <ul
+                                        id="categorical-category-options"
+                                        className="absolute left-0 right-0 top-full z-50 mt-1 grid grid-cols-2 gap-1 rounded-xl border border-orange-200 bg-white p-2 shadow-xl sm:grid-cols-3 lg:grid-cols-5"
+                                    >
+                                        {categories.map((category) => (
+                                            <li key={category}>
+                                                <button
+                                                    type="button"
+                                                    aria-pressed={category === selectedCategory}
+                                                    onClick={() => {
+                                                        setSelectedCategory(category);
+                                                        setCategoriesExpanded(false);
+                                                    }}
+                                                    className={`min-h-9 rounded-lg px-2 py-1 text-left text-sm font-semibold ${
+                                                        category === selectedCategory
+                                                            ? 'bg-orange-700 text-white'
+                                                            : 'bg-orange-50 text-orange-950 hover:bg-orange-100'
+                                                    }`}
+                                                >
+                                                    {category}
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </div>
                         )}
                         <button
                             type="button"
                             aria-expanded={!headerCollapsed}
                             aria-controls="categorical-page-header"
                             onClick={() => setHeaderCollapsed((collapsed) => !collapsed)}
-                            className="min-h-11 shrink-0 rounded-lg border border-zinc-300 px-4 py-2 font-semibold"
+                            className="min-h-10 shrink-0 rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-semibold"
                         >
-                            {headerCollapsed ? 'Show header' : 'Collapse header'}
+                            {headerCollapsed ? 'Show title' : 'Hide title'}
                         </button>
                     </div>
                 </nav>
 
-                <aside className="rounded-2xl border border-orange-200 bg-white p-4">
+                <aside
+                    style={menuFontStyle(menu.order_panel_font)}
+                    className="rounded-xl border border-orange-200 bg-white p-2"
+                >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <h2 className="text-lg font-bold">Current order</h2>
                         <div className="flex flex-wrap gap-2">
@@ -419,86 +464,115 @@ export default function CategoricalMenu({ restaurant, menu, menuItems, orderItem
                     </dl>
                 </aside>
 
-                <section aria-labelledby="selected-category" className="min-w-0">
-                    <h2 id="selected-category" className={`mb-4 font-bold ${displaySizing.categoryHeading}`}>
-                        {selectedCategory || 'Menu items'}
-                    </h2>
+                <section
+                    aria-label={`Menu items in ${selectedCategory || 'selected category'}`}
+                    className="flex min-w-0 flex-col"
+                >
                     {visibleItems.length === 0 ? (
                         <p className="rounded-2xl border border-orange-200 bg-white p-5 text-zinc-600">
                             No items in this category.
                         </p>
                     ) : (
-                        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                            {visibleItems.map((item) => {
-                                const imageItem =
-                                    item.image_filename && item.image_display_size !== 'off'
-                                        ? item
-                                        : item.size
-                                          ? menuItems.find(
-                                                (candidate) =>
-                                                    candidate.category === item.category &&
-                                                    candidate.name === item.name &&
-                                                    candidate.image_filename &&
-                                                    candidate.image_display_size !== 'off',
-                                            )
-                                          : undefined;
+                        <>
+                            <p className="mb-2 px-1 text-sm text-zinc-600">
+                                Tap a tile to add it to your order. Items with options will prompt for customization.
+                            </p>
+                            <ul className="grid content-start gap-2 sm:grid-cols-2 xl:grid-cols-4">
+                                {visibleItems.map((item) => {
+                                    const imageItem =
+                                        item.image_filename && item.image_display_size !== 'off'
+                                            ? item
+                                            : item.size
+                                              ? menuItems.find(
+                                                    (candidate) =>
+                                                        candidate.category === item.category &&
+                                                        candidate.name === item.name &&
+                                                        candidate.image_filename &&
+                                                        candidate.image_display_size !== 'off',
+                                                )
+                                              : undefined;
+                                    const imageUrl = imageItem?.image_filename
+                                        ? `/storage/restaurants/${encodeURIComponent(restaurant.slug)}/menu-items/${encodeURIComponent(imageItem.image_filename)}`
+                                        : undefined;
+                                    const usesBackgroundImage = Boolean(imageUrl && imageItem?.image_as_background);
 
-                                return (
-                                    <li
-                                        key={item.id}
-                                        className={`flex flex-col rounded-2xl border border-orange-200 bg-white ${displaySizing.tilePadding} shadow-sm`}
-                                    >
-                                        {imageItem?.image_filename && (
-                                            <img
-                                                src={`/storage/restaurants/${encodeURIComponent(restaurant.slug)}/menu-items/${encodeURIComponent(imageItem.image_filename)}`}
-                                                alt={item.name}
-                                                loading="lazy"
-                                                decoding="async"
-                                                style={{
-                                                    width: imageItem.image_display_size,
-                                                    height: imageItem.image_display_size,
-                                                }}
-                                                className="mb-3 max-w-full self-center rounded-xl object-cover"
-                                            />
-                                        )}
-                                        <h3 className={`${displaySizing.itemName} font-bold`}>
-                                            {item.name}
-                                            {item.size ? ` (${item.size})` : ''}
-                                        </h3>
-                                        {item.description && (
-                                            <p className={`mt-2 text-zinc-600 ${displaySizing.itemDetails}`}>
-                                                {item.description}
-                                            </p>
-                                        )}
-                                        <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-                                            <span className={`font-semibold ${displaySizing.itemOptions}`}>
-                                                {money(Number(item.price))}
-                                            </span>
+                                    return (
+                                        <li key={item.id}>
                                             <button
                                                 type="button"
                                                 disabled={busy}
                                                 onClick={() => chooseItem(item)}
-                                                className={`min-h-11 rounded-lg bg-orange-700 px-4 py-2 font-semibold text-white disabled:opacity-50 ${displaySizing.itemOptions}`}
+                                                aria-label={`${item.customization_groups?.length ? 'Customize' : 'Add'} ${item.name}${item.size ? ` ${item.size}` : ''} for ${money(Number(item.price))}`}
+                                                style={
+                                                    usesBackgroundImage && imageUrl
+                                                        ? {
+                                                              backgroundImage: `linear-gradient(180deg, rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.62)), url("${imageUrl}")`,
+                                                              backgroundPosition: 'center, center',
+                                                              backgroundRepeat: 'no-repeat, no-repeat',
+                                                              backgroundSize: 'cover, contain',
+                                                          }
+                                                        : undefined
+                                                }
+                                                className={`bj-menu-item-tile flex aspect-square w-full cursor-pointer flex-col rounded-xl border text-left shadow-sm transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 disabled:cursor-wait disabled:opacity-70 ${
+                                                    usesBackgroundImage
+                                                        ? 'bj-menu-item-background border-zinc-700 text-white'
+                                                        : 'border-orange-200 bg-white'
+                                                }`}
                                             >
-                                                {item.customization_groups?.length ? 'Customize' : 'Add'}
+                                                {imageUrl && imageItem && !usesBackgroundImage && (
+                                                    <img
+                                                        src={imageUrl}
+                                                        alt=""
+                                                        loading="lazy"
+                                                        decoding="async"
+                                                        style={{
+                                                            width: imageItem.image_display_size,
+                                                            height: imageItem.image_display_size,
+                                                        }}
+                                                        className="mb-3 max-w-full self-center rounded-xl object-cover"
+                                                    />
+                                                )}
+                                                <h3 className="bj-menu-item-name font-bold">
+                                                    {item.name}
+                                                    {item.size ? ` (${item.size})` : ''}
+                                                </h3>
+                                                {item.description && (
+                                                    <p
+                                                        title={item.description}
+                                                        className={`bj-menu-item-details mt-1 line-clamp-2 ${
+                                                            usesBackgroundImage ? 'text-white' : 'text-zinc-600'
+                                                        }`}
+                                                    >
+                                                        {item.description}
+                                                    </p>
+                                                )}
+                                                <span
+                                                    className={`bj-menu-item-label mt-auto pt-4 font-semibold ${
+                                                        usesBackgroundImage ? 'text-white' : ''
+                                                    }`}
+                                                >
+                                                    {money(Number(item.price))}
+                                                </span>
                                             </button>
-                                        </div>
-                                    </li>
-                                );
-                            })}
-                        </ul>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </>
                     )}
                 </section>
             </div>
 
-            <div className="mx-auto max-w-screen-2xl px-4 pb-6" aria-live="polite">
-                {notice && <p className="rounded-lg bg-emerald-50 p-3 text-emerald-800">{notice}</p>}
-                {error && (
-                    <p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800">
-                        {error}
-                    </p>
-                )}
-            </div>
+            {(notice || error) && (
+                <div className="mx-auto max-w-screen-2xl shrink-0 px-2 pb-2" aria-live="polite">
+                    {notice && <p className="rounded-lg bg-emerald-50 p-2 text-emerald-800">{notice}</p>}
+                    {error && (
+                        <p role="alert" className="rounded-lg bg-red-50 p-2 text-red-800">
+                            {error}
+                        </p>
+                    )}
+                </div>
+            )}
 
             {customizingItem && (
                 <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
@@ -506,7 +580,11 @@ export default function CategoricalMenu({ restaurant, menu, menuItems, orderItem
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="categorical-customization-title"
-                        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
+                        className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:p-6"
+                        style={{
+                            zoom: customizationGroupScale,
+                            maxHeight: `${90 / customizationGroupScale}dvh`,
+                        }}
                     >
                         <h2 id="categorical-customization-title" className="text-2xl font-bold">
                             Customize {customizingItem.name}

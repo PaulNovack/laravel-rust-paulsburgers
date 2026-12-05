@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 
 import VoiceNavigation from '../../components/VoiceNavigation';
+import { KioskFitWarning, useKioskViewport } from '../../kioskViewport';
 
 interface MenuChoice {
     name: string;
@@ -15,6 +16,7 @@ interface RestaurantChoice {
 
 interface Props {
     restaurants: RestaurantChoice[];
+    voiceServicesEnabled: boolean;
     voiceSilenceTimeoutMs: number;
     voiceSilencePollIntervalMs: number;
     voiceMaxSegmentDurationMs: number;
@@ -22,13 +24,20 @@ interface Props {
 
 export default function Index({
     restaurants,
+    voiceServicesEnabled,
     voiceSilenceTimeoutMs,
     voiceSilencePollIntervalMs,
     voiceMaxSegmentDurationMs,
 }: Props) {
+    const { pageRef, hasOverflow } = useKioskViewport();
+
     return (
-        <main className="mx-auto min-h-screen max-w-5xl space-y-8 px-4 py-10 text-zinc-900">
-            <header>
+        <main
+            ref={pageRef}
+            className="bj-kiosk-viewport mx-auto flex w-full max-w-screen-2xl flex-col gap-4 px-4 py-4 text-zinc-900"
+        >
+            <KioskFitWarning visible={hasOverflow} />
+            <header data-kiosk-fit-check className="shrink-0">
                 <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-700">
                     Restaurants and Menus
                 </p>
@@ -38,23 +47,28 @@ export default function Index({
                 </Link>
             </header>
 
-            <VoiceNavigation
-                restaurants={restaurants}
-                voiceSilenceTimeoutMs={voiceSilenceTimeoutMs}
-                voiceSilencePollIntervalMs={voiceSilencePollIntervalMs}
-                voiceMaxSegmentDurationMs={voiceMaxSegmentDurationMs}
-            />
+            {voiceServicesEnabled && (
+                <div data-kiosk-fit-check className="shrink-0">
+                    <VoiceNavigation
+                        restaurants={restaurants}
+                        voiceSilenceTimeoutMs={voiceSilenceTimeoutMs}
+                        voiceSilencePollIntervalMs={voiceSilencePollIntervalMs}
+                        voiceMaxSegmentDurationMs={voiceMaxSegmentDurationMs}
+                    />
+                </div>
+            )}
 
             {restaurants.length === 0 ? (
-                <p className="rounded-xl border border-orange-200 bg-white p-5 text-zinc-700">
+                <p data-kiosk-fit-check className="rounded-xl border border-orange-200 bg-white p-5 text-zinc-700">
                     No active restaurants or menus are available.
                 </p>
             ) : (
-                <div className="grid gap-5 sm:grid-cols-2">
+                <div data-kiosk-fit-check className="grid min-h-0 flex-1 gap-4 overflow-hidden sm:grid-cols-2">
                     {restaurants.map((restaurant) => (
                         <section
                             key={restaurant.slug}
-                            className="rounded-2xl border border-orange-200 bg-white p-5 shadow-sm"
+                            data-kiosk-fit-check
+                            className="min-h-0 overflow-hidden rounded-2xl border border-orange-200 bg-white p-4 shadow-sm"
                         >
                             <h2 className="text-xl font-bold">{restaurant.name}</h2>
                             {restaurant.menus.length === 0 ? (

@@ -560,27 +560,16 @@ async fn removing_customized_item_does_not_require_repeating_customization(app: 
 }
 
 #[laravel::test]
-async fn speakorder_page_uses_speech_only_display(app: Application) -> laravel::Result<()> {
+async fn speakorder_route_falls_back_to_touch_ordering_when_voice_is_disabled(app: Application) -> laravel::Result<()> {
     app.seed(app::seeders::menu).await;
-
-    let default_menu_id = seeded_menu_id("pauls-burgers", "main").await?;
-    let default_menu_item_count = app::services::ordering::menu(default_menu_id).await?.len();
-
-    app.get(DEFAULT_MENU_PATH)
-        .await
-        .assert_ok()
-        .assert_inertia()
-        .component("BurgerJoint")
-        .equals("speechOnly", false)
-        .equals("displayOnly", false)
-        .has_count("menuItems", default_menu_item_count);
 
     app.get(format!("{DEFAULT_MENU_PATH}/speakorder"))
         .await
         .assert_ok()
         .assert_inertia()
         .component("BurgerJoint")
-        .equals("speechOnly", true)
+        .equals("speechOnly", false)
+        .equals("voiceServicesEnabled", false)
         .scope("menu", |menu| menu.equals("speech_display_scale", "normal").etc())
         .equals("voiceSilenceTimeoutMs", 1000)
         .equals("voiceSilencePollIntervalMs", 100)

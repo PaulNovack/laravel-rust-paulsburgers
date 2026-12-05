@@ -140,6 +140,22 @@ async fn assigned_restaurant_admins_can_browse_recent_orders(app: Application) -
         }]),
     })
     .await?;
+    let cancelled_order = create!(Order {
+        restaurant_id: restaurant.id,
+        menu_id: menu.id,
+        menu_name: &menu.name,
+        status: "cancelled",
+        items: json!([{
+            "item_id": 1,
+            "name": "Cancelled Test Burger",
+            "size": null,
+            "quantity": 1,
+            "price": "12.50",
+            "add": [],
+            "remove": [],
+        }]),
+    })
+    .await?;
 
     let assigned_user = User::factory().create().await?;
     db::table("restaurant_user")
@@ -161,9 +177,56 @@ async fn assigned_restaurant_admins_can_browse_recent_orders(app: Application) -
         .scope("restaurant", |restaurant| {
             restaurant.equals("slug", "order-history-test").etc()
         })
-        .each("orders", |order| {
-            order.equals("menu_name", "Lunch").equals("status", "submitted").etc()
-        });
+        .each("orders", |order| order.equals("menu_name", "Lunch").etc());
+    app.get("/admin/restaurants/order-history-test/orders?status=submitted")
+        .acting_as(&assigned_user)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Admin/Restaurants/Orders")
+        .each("orders", |order| order.equals("status", "submitted").etc());
+    app.get("/admin/restaurants/order-history-test/orders?status=cancelled")
+        .acting_as(&assigned_user)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Admin/Restaurants/Orders")
+        .each("orders", |order| order.equals("status", "cancelled").etc());
+    app.post(format!(
+        "/admin/restaurants/order-history-test/orders/{}/complete",
+        cancelled_order.id
+    ))
+    .await
+    .assert_redirect_to("/login");
+    app.post(format!(
+        "/admin/restaurants/order-history-test/orders/{}/complete?status=submitted",
+        _order.id
+    ))
+    .acting_as(&assigned_user)
+    .await
+    .assert_redirect_to("/admin/restaurants/order-history-test/orders?status=submitted");
+    app.assert_database_has(
+        "orders",
+        json!({
+            "id": _order.id,
+            "status": "completed",
+        }),
+    )
+    .await;
+    app.post(format!(
+        "/admin/restaurants/order-history-test/orders/{}/complete",
+        cancelled_order.id
+    ))
+    .acting_as(&assigned_user)
+    .await
+    .assert_status(409);
+    app.get("/admin/restaurants/order-history-test/orders?status=completed")
+        .acting_as(&assigned_user)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Admin/Restaurants/Orders")
+        .each("orders", |order| order.equals("status", "completed").etc());
 
     Ok(())
 }
@@ -207,6 +270,11 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
     assert_eq!(menu.customization_group_font_scale, "small");
     assert_eq!(menu.category_text_color, "#18181B");
     assert_eq!(menu.item_name_text_color, "#18181B");
+    assert_eq!(menu.item_label_background_color, "#000000");
+    assert_eq!(menu.item_label_background_mode, "color");
+    assert!(menu.display_item_number);
+    assert_eq!(menu.order_panel_font, 0);
+    assert_eq!(menu.other_panel_font, 0);
     let edit_url = format!("/admin/restaurants/{restaurant_slug}/menus/{}/edit", menu.id);
 
     app.get(&edit_url).await.assert_redirect_to("/login");
@@ -298,10 +366,15 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
             "surface_color": "#FFFFFF",
             "category_text_color": "#334455",
             "item_name_text_color": "#445566",
+            "item_label_background_color": "#556677",
+            "item_label_background_mode": "overlay",
+            "display_item_number": false,
+            "order_panel_font": 23,
+            "other_panel_font": 62,
             "layout": "classic",
             "item_columns": 6,
-            "speech_display_scale": "small",
-            "customization_group_font_scale": "medium"
+            "speech_display_scale": "x-small",
+            "customization_group_font_scale": "x-large"
         },
         "items": {
             "-1": {
@@ -313,6 +386,7 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
                 "size": null,
                 "order_in_group": 2,
                 "image_display_size": "212px",
+                "image_as_background": true,
                 "price": 12.5,
                 "toppings": ["Ranch"],
                 "aliases": ["test burger"],
@@ -326,6 +400,8 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
                 "category": "Burgers",
                 "description": null,
                 "size": null,
+                "image_filename": "b84b03e0-8d3e-4e31-b13f-1978a97eb945.webp",
+                "image_display_size": "212px",
                 "price": 13.5,
                 "toppings": [],
                 "aliases": ["second test burger"],
@@ -411,6 +487,30 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
         .form([("document", invalid_item_name_text_color.to_string().as_str())])
         .await
         .assert_redirect_back_with_errors(&["document.menu_settings.item_name_text_color"]);
+    let mut invalid_item_label_background_color = document.clone();
+    invalid_item_label_background_color["menu_settings"]["item_label_background_color"] = json!("blue");
+    app.put(&edit_url)
+        .acting_as(&admin)
+        .from(&edit_url)
+        .form([("document", invalid_item_label_background_color.to_string().as_str())])
+        .await
+        .assert_redirect_back_with_errors(&["document.menu_settings.item_label_background_color"]);
+    let mut invalid_item_label_background_mode = document.clone();
+    invalid_item_label_background_mode["menu_settings"]["item_label_background_mode"] = json!("transparent");
+    app.put(&edit_url)
+        .acting_as(&admin)
+        .from(&edit_url)
+        .form([("document", invalid_item_label_background_mode.to_string().as_str())])
+        .await
+        .assert_redirect_back_with_errors(&["document.menu_settings.item_label_background_mode"]);
+    let mut invalid_order_panel_font = document.clone();
+    invalid_order_panel_font["menu_settings"]["order_panel_font"] = json!(101);
+    app.put(&edit_url)
+        .acting_as(&admin)
+        .from(&edit_url)
+        .form([("document", invalid_order_panel_font.to_string().as_str())])
+        .await
+        .assert_redirect_back_with_errors(&["document.menu_settings.order_panel_font"]);
     let mut invalid_speech_display_scale = document.clone();
     invalid_speech_display_scale["menu_settings"]["speech_display_scale"] = json!("extra-small");
     app.put(&edit_url)
@@ -442,10 +542,15 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
         .assert_redirect_to(&edit_url);
     let saved_menu = Menu::query().filter(Menu::id.eq(menu.id)).first().await?.unwrap();
     assert_eq!(saved_menu.item_columns, 6);
-    assert_eq!(saved_menu.speech_display_scale, "small");
-    assert_eq!(saved_menu.customization_group_font_scale, "medium");
+    assert_eq!(saved_menu.speech_display_scale, "x-small");
+    assert_eq!(saved_menu.customization_group_font_scale, "x-large");
     assert_eq!(saved_menu.category_text_color, "#334455");
     assert_eq!(saved_menu.item_name_text_color, "#445566");
+    assert_eq!(saved_menu.item_label_background_color, "#556677");
+    assert_eq!(saved_menu.item_label_background_mode, "overlay");
+    assert!(!saved_menu.display_item_number);
+    assert_eq!(saved_menu.order_panel_font, 23);
+    assert_eq!(saved_menu.other_panel_font, 62);
     assert_eq!(
         saved_menu.display_settings.as_ref().unwrap()["displays"]
             .as_array()
@@ -478,10 +583,28 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
         .component("BurgerJoint")
         .scope("menu", |menu| {
             menu.equals("item_columns", 6)
-                .equals("speech_display_scale", "small")
-                .equals("customization_group_font_scale", "medium")
+                .equals("speech_display_scale", "x-small")
+                .equals("customization_group_font_scale", "x-large")
                 .equals("category_text_color", "#334455")
                 .equals("item_name_text_color", "#445566")
+                .equals("item_label_background_color", "#556677")
+                .equals("item_label_background_mode", "overlay")
+                .equals("display_item_number", false)
+                .equals("order_panel_font", 23)
+                .equals("other_panel_font", 62)
+                .etc()
+        });
+    app.get(format!("/restaurants/{restaurant_slug}/menus/{menu_slug}/rotate"))
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("BurgerJoint")
+        .scope("menu", |menu| {
+            menu.equals("item_label_background_color", "#556677")
+                .equals("item_label_background_mode", "overlay")
+                .equals("display_item_number", false)
+                .equals("order_panel_font", 23)
+                .equals("other_panel_font", 62)
                 .etc()
         });
     let mut renamed_category: serde_json::Value = serde_json::from_slice(&std::fs::read(&_remove_source.0)?)?;
@@ -565,6 +688,7 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
     assert_eq!(item.price.to_string(), "12.50");
     assert_eq!(item.item_number, 1);
     assert_eq!(item.image_display_size, "212px");
+    assert!(item.image_as_background);
     assert!(item.active);
     assert_eq!(item.toppings[0], "Ranch");
     assert_eq!(
@@ -578,8 +702,10 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
     assert!(item.customization_groups.as_ref().unwrap()[0].get("item_ids").is_none());
     assert_eq!(second_item.customization_groups, item.customization_groups);
     assert_eq!(third_item.customization_groups, None);
-    assert_eq!(second_item.image_display_size, "off");
+    assert_eq!(second_item.image_display_size, "212px");
     assert_eq!(third_item.image_display_size, "off");
+    assert!(!second_item.image_as_background);
+    assert!(!third_item.image_as_background);
     app.get(format!("/restaurants/{restaurant_slug}/menus/{menu_slug}/display/2"))
         .await
         .assert_ok()
@@ -599,7 +725,8 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
         .assert_ok()
         .assert_inertia()
         .component("BurgerJoint")
-        .equals("speechOnly", true)
+        .equals("speechOnly", false)
+        .equals("voiceServicesEnabled", false)
         .equals("categoryOrder", json!(["Burgers"]));
 
     let mut categorical_document: serde_json::Value = serde_json::from_slice(&std::fs::read(&_remove_source.0)?)?;
@@ -764,6 +891,7 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
 
     let saved: serde_json::Value = serde_json::from_slice(&std::fs::read(&_remove_source.0)?)?;
     assert_eq!(saved["items"][item.id.to_string()]["image_display_size"], "64px");
+    assert_eq!(saved["items"][item.id.to_string()]["image_as_background"], json!(true));
     assert!(saved["items"].get("999999").is_none());
     let stale_item = MenuItem::query()
         .filter(MenuItem::menu_id.eq(Some(menu.id)) & MenuItem::name.eq("Stale menu item"))
@@ -771,8 +899,11 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
         .await?
         .unwrap();
     assert_ne!(stale_item.id, 999999);
-    app.assert_database_has("menu_items", json!({ "id": item.id, "image_display_size": "64px" }))
-        .await;
+    app.assert_database_has(
+        "menu_items",
+        json!({ "id": item.id, "image_display_size": "64px", "image_as_background": true }),
+    )
+    .await;
 
     Ok(())
 }

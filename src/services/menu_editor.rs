@@ -58,6 +58,8 @@ pub struct MenuDocumentItem {
     pub image_filename: Option<String>,
     #[serde(default = "default_image_display_size")]
     pub image_display_size: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image_as_background: Option<bool>,
     pub price: f64,
     #[serde(default)]
     pub toppings: Option<Vec<String>>,
@@ -132,6 +134,16 @@ pub struct MenuSettings {
     pub category_text_color: String,
     #[serde(default = "default_menu_text_color")]
     pub item_name_text_color: String,
+    #[serde(default = "default_item_label_background_color")]
+    pub item_label_background_color: String,
+    #[serde(default = "default_item_label_background_mode")]
+    pub item_label_background_mode: String,
+    #[serde(default = "default_display_item_number")]
+    pub display_item_number: bool,
+    #[serde(default = "default_menu_font_id")]
+    pub order_panel_font: i16,
+    #[serde(default = "default_menu_font_id")]
+    pub other_panel_font: i16,
     pub layout: String,
     #[serde(default = "default_item_columns")]
     pub item_columns: i8,
@@ -179,6 +191,11 @@ pub fn document(restaurant: &Restaurant, menu: &Menu) -> laravel::Result<MenuDoc
         surface_color: menu.surface_color.clone(),
         category_text_color: menu.category_text_color.clone(),
         item_name_text_color: menu.item_name_text_color.clone(),
+        item_label_background_color: menu.item_label_background_color.clone(),
+        item_label_background_mode: menu.item_label_background_mode.clone(),
+        display_item_number: menu.display_item_number,
+        order_panel_font: menu.order_panel_font,
+        other_panel_font: menu.other_panel_font,
         layout: menu.layout.clone(),
         item_columns: menu.item_columns,
         speech_display_scale: menu.speech_display_scale.clone(),
@@ -208,6 +225,8 @@ pub async fn update_item_image(
         .get_mut(&menu_item.id.to_string())
         .ok_or(laravel::abort(404))?;
     let old_filename = item_document.image_filename.replace(filename.to_owned());
+    let image_as_background = item_document.image_as_background.unwrap_or(true);
+    item_document.image_as_background = Some(image_as_background);
     let image_display_size = if item_document.image_display_size == "off" {
         "64px".to_owned()
     } else {
@@ -221,7 +240,8 @@ pub async fn update_item_image(
 
     if let Err(error) = update!(menu_item {
         image_filename: Some(filename.to_owned()),
-        image_display_size
+        image_display_size,
+        image_as_background
     })
     .await
     {
@@ -743,6 +763,10 @@ fn validate(
             ("surface_color", settings.surface_color.as_str()),
             ("category_text_color", settings.category_text_color.as_str()),
             ("item_name_text_color", settings.item_name_text_color.as_str()),
+            (
+                "item_label_background_color",
+                settings.item_label_background_color.as_str(),
+            ),
         ] {
             if color.len() != 7
                 || !color.starts_with('#')
@@ -753,6 +777,12 @@ fn validate(
                     "Enter a six-digit hexadecimal color.",
                 );
             }
+        }
+        if !matches!(settings.item_label_background_mode.as_str(), "color" | "overlay") {
+            errors.add(
+                "document.menu_settings.item_label_background_mode",
+                "Choose a colored background or transparent text overlay.",
+            );
         }
         if settings.layout.trim().is_empty() || settings.layout.len() > 100 {
             errors.add(
@@ -766,20 +796,34 @@ fn validate(
                 "Choose between 2 and 6 item columns.",
             );
         }
-        if !matches!(settings.speech_display_scale.as_str(), "small" | "normal" | "large") {
+        if !matches!(
+            settings.speech_display_scale.as_str(),
+            "x-small" | "small" | "medium" | "large" | "x-large" | "normal"
+        ) {
             errors.add(
                 "document.menu_settings.speech_display_scale",
-                "Choose small, normal, or large speech page text and tile sizes.",
+                "Choose x-small, small, medium, large, or x-large menu text and tile sizes.",
             );
         }
         if !matches!(
             settings.customization_group_font_scale.as_str(),
-            "small" | "medium" | "large"
+            "x-small" | "small" | "medium" | "large" | "x-large"
         ) {
             errors.add(
                 "document.menu_settings.customization_group_font_scale",
-                "Choose small, medium, or large customization group text.",
+                "Choose x-small, small, medium, large, or x-large customization group text.",
             );
+        }
+        for (field, font_id) in [
+            ("order_panel_font", settings.order_panel_font),
+            ("other_panel_font", settings.other_panel_font),
+        ] {
+            if !(0..=100).contains(&font_id) {
+                errors.add(
+                    format!("document.menu_settings.{field}"),
+                    "Choose a font from the available options.",
+                );
+            }
         }
     } else {
         errors.add("document.menu_settings", "Menu settings are required.");
@@ -950,6 +994,11 @@ async fn sync_database(
                 surface_color: menu_settings.surface_color.clone(),
                 category_text_color: menu_settings.category_text_color.clone(),
                 item_name_text_color: menu_settings.item_name_text_color.clone(),
+                item_label_background_color: menu_settings.item_label_background_color.clone(),
+                item_label_background_mode: menu_settings.item_label_background_mode.clone(),
+                display_item_number: menu_settings.display_item_number,
+                order_panel_font: menu_settings.order_panel_font,
+                other_panel_font: menu_settings.other_panel_font,
                 layout: menu_settings.layout.clone(),
                 item_columns: menu_settings.item_columns,
                 speech_display_scale: menu_settings.speech_display_scale.clone(),
@@ -966,6 +1015,7 @@ async fn sync_database(
         let mut item_rows = Vec::with_capacity(document.items.len());
         for item in document.items.values() {
             let item_number = item_numbers.get(&item.id).copied().unwrap_or(item.id);
+            let image_as_background = item.image_as_background.unwrap_or(false);
             let aliases = item.aliases.clone().unwrap_or_else(|| vec![item.name.clone()]);
             let mut aliases = aliases
                 .into_iter()
@@ -1002,6 +1052,7 @@ async fn sync_database(
                 order_in_group: item.order_in_group,
                 image_filename: item.image_filename.clone(),
                 image_display_size: item.image_display_size.clone(),
+                image_as_background: image_as_background,
                 price: price,
                 customization_groups: customization_groups.map(serde_json::to_value).transpose()?,
                 toppings: serde_json::json!(item.toppings.clone().unwrap_or_default()),
@@ -1027,6 +1078,7 @@ async fn sync_database(
                         "order_in_group",
                         "image_filename",
                         "image_display_size",
+                        "image_as_background",
                         "price",
                         "customization_groups",
                         "toppings",
@@ -1238,7 +1290,7 @@ fn default_item_columns() -> i8 {
 }
 
 fn default_speech_display_scale() -> String {
-    "normal".to_owned()
+    "medium".to_owned()
 }
 
 fn default_customization_group_font_scale() -> String {
@@ -1247,6 +1299,22 @@ fn default_customization_group_font_scale() -> String {
 
 fn default_menu_text_color() -> String {
     "#18181B".to_owned()
+}
+
+fn default_item_label_background_color() -> String {
+    "#000000".to_owned()
+}
+
+fn default_item_label_background_mode() -> String {
+    "color".to_owned()
+}
+
+fn default_display_item_number() -> bool {
+    true
+}
+
+fn default_menu_font_id() -> i16 {
+    0
 }
 
 fn default_image_display_size() -> String {

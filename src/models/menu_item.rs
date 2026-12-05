@@ -16,6 +16,8 @@ pub struct MenuItem {
     pub size: Option<String>,
     pub image_filename: Option<String>,
     pub image_display_size: String,
+    #[default]
+    pub image_as_background: bool,
     pub price: Decimal,
     pub customization_groups: Option<Value>,
     pub toppings: Value,

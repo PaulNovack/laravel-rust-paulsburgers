@@ -10,6 +10,11 @@ import {
 } from 'react';
 
 import { compareMenuText, menuSectionKey, menuSectionTitle, moveNoneOptionsLast } from '../../../menuSections';
+import {
+    customizationGroupFontScaleOptions,
+    type CustomizationGroupFontScale,
+} from '../../../customizationGroupFontScale';
+import { defaultMenuFontId, maxMenuFontId, menuFontGroups } from '../../../menuFonts';
 
 interface Restaurant {
     name: string;
@@ -32,6 +37,7 @@ interface EditableMenuItem {
     order_in_group?: number | null;
     image_filename?: string | null;
     image_display_size?: string;
+    image_as_background?: boolean;
     price: number;
     active?: boolean;
     toppings?: string[] | null;
@@ -74,9 +80,14 @@ interface MenuSettings {
     surface_color: string;
     category_text_color: string;
     item_name_text_color: string;
+    item_label_background_color?: string;
+    item_label_background_mode?: 'color' | 'overlay';
+    display_item_number?: boolean;
+    order_panel_font?: number;
+    other_panel_font?: number;
     layout: string;
     item_columns?: number;
-    speech_display_scale?: SpeechDisplayScale;
+    speech_display_scale?: SpeechDisplayScale | 'normal';
     customization_group_font_scale?: CustomizationGroupFontScale;
 }
 
@@ -155,19 +166,23 @@ interface MenuDocument {
 
 const menuItemImageDisplaySizes = ['off', '32px', '64px', '96px', '128px', '212px', '256px'];
 const menuItemColumnOptions = [2, 3, 4, 5, 6] as const;
-const speechDisplayScaleOptions = ['small', 'normal', 'large'] as const;
-const customizationGroupFontScaleOptions = ['small', 'medium', 'large'] as const;
+const speechDisplayScaleOptions = ['x-small', 'small', 'medium', 'large', 'x-large'] as const;
 const rotationIntervalSecondsMin = 1;
 const rotationIntervalSecondsMax = 300;
 const defaultRotationIntervalSeconds = 10;
+const recommendedMaxScreenPanels = 15;
 
 type SpeechDisplayScale = (typeof speechDisplayScaleOptions)[number];
-type CustomizationGroupFontScale = (typeof customizationGroupFontScaleOptions)[number];
+
+function normalizeSpeechDisplayScale(scale: SpeechDisplayScale | 'normal' | undefined): SpeechDisplayScale {
+    return scale === undefined || scale === 'normal' ? 'medium' : scale;
+}
 
 interface Props {
     restaurant: Restaurant;
     menu: Menu;
     document: string;
+    voiceServicesEnabled: boolean;
 }
 
 const menuEditorTabs = [
@@ -375,20 +390,37 @@ function isMenuSettings(value: unknown): boolean {
     if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
     const settings = value as Record<string, unknown>;
     const itemColumns = settings.item_columns;
+    const itemLabelBackgroundMode = settings.item_label_background_mode;
+    const displayItemNumber = settings.display_item_number;
     const speechDisplayScale = settings.speech_display_scale;
     const customizationGroupFontScale = settings.customization_group_font_scale;
+    const isMenuFontId = (fontId: unknown) =>
+        fontId === undefined ||
+        (typeof fontId === 'number' &&
+            Number.isInteger(fontId) &&
+            fontId >= defaultMenuFontId &&
+            fontId <= maxMenuFontId);
     const isColor = (color: unknown) =>
         color === undefined || (typeof color === 'string' && /^#[\da-f]{6}$/i.test(color));
     return (
         isColor(settings.category_text_color) &&
         isColor(settings.item_name_text_color) &&
+        isColor(settings.item_label_background_color) &&
+        (itemLabelBackgroundMode === undefined ||
+            itemLabelBackgroundMode === 'color' ||
+            itemLabelBackgroundMode === 'overlay') &&
+        (displayItemNumber === undefined || typeof displayItemNumber === 'boolean') &&
         (itemColumns === undefined ||
             (typeof itemColumns === 'number' &&
                 Number.isInteger(itemColumns) &&
                 menuItemColumnOptions.some((columns) => columns === itemColumns))) &&
-        (speechDisplayScale === undefined || speechDisplayScaleOptions.some((scale) => scale === speechDisplayScale)) &&
+        (speechDisplayScale === undefined ||
+            speechDisplayScale === 'normal' ||
+            speechDisplayScaleOptions.some((scale) => scale === speechDisplayScale)) &&
         (customizationGroupFontScale === undefined ||
-            customizationGroupFontScaleOptions.some((scale) => scale === customizationGroupFontScale))
+            customizationGroupFontScaleOptions.some((scale) => scale === customizationGroupFontScale)) &&
+        isMenuFontId(settings.order_panel_font) &&
+        isMenuFontId(settings.other_panel_font)
     );
 }
 
@@ -456,6 +488,7 @@ function parseDocument(source: string): MenuDocument | null {
                     (menuItem.image_display_size !== undefined &&
                         (typeof menuItem.image_display_size !== 'string' ||
                             !menuItemImageDisplaySizes.includes(menuItem.image_display_size))) ||
+                    (menuItem.image_as_background !== undefined && typeof menuItem.image_as_background !== 'boolean') ||
                     (menuItem.order_in_group !== undefined &&
                         menuItem.order_in_group !== null &&
                         (typeof menuItem.order_in_group !== 'number' ||
@@ -503,6 +536,20 @@ function displayHasItem(display: MenuDisplay, item: EditableMenuItem): boolean {
         return display.item_ids.includes(item.id);
     }
     return display.categories?.includes(item.category) ?? false;
+}
+
+function displayPanelCount(display: MenuDisplay, items: EditableMenuItem[]): number {
+    const panels = new Set<string>();
+
+    items
+        .filter((item) => displayHasItem(display, item))
+        .forEach((item) => {
+            const details = item.description?.trim() || (item.toppings ?? []).join(', ');
+            const group = item.size ? JSON.stringify(['size', item.name, details]) : JSON.stringify(['item', item.id]);
+            panels.add(JSON.stringify([menuSectionKey(item.category, item.type), group]));
+        });
+
+    return panels.size;
 }
 
 function CustomizationGroupsEditor({
@@ -768,7 +815,7 @@ function CustomizationGroupsEditor({
     );
 }
 
-export default function MenuEditor({ restaurant, menu, document }: Props) {
+export default function MenuEditor({ restaurant, menu, document, voiceServicesEnabled }: Props) {
     const form = useForm({ document });
     const [submitAfterBlur, setSubmitAfterBlur] = useState(false);
     const [activeTab, setActiveTab] = useState<MenuEditorTab>('details');
@@ -792,6 +839,7 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                 : [],
         [items],
     );
+    const menuPhotoCount = itemEntries.filter(([, item]) => Boolean(item.image_filename)).length;
     const itemCategories = useMemo(
         () =>
             [
@@ -903,14 +951,19 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                 onSuccess: (page) => {
                     const storedDocument =
                         typeof page.props.document === 'string' ? parseDocument(page.props.document) : null;
-                    const filename = storedDocument?.items?.[itemKey]?.image_filename;
+                    const storedItem = storedDocument?.items?.[itemKey];
                     const current = parseDocument(form.data.document);
-                    if (typeof filename !== 'string' || !current?.items?.[itemKey]) {
+                    if (!storedItem || typeof storedItem.image_filename !== 'string' || !current?.items?.[itemKey]) {
                         setImageUploadError({ itemId, message: 'The uploaded image was not returned by the server.' });
                         return;
                     }
 
-                    current.items[itemKey] = { ...current.items[itemKey], image_filename: filename };
+                    current.items[itemKey] = {
+                        ...current.items[itemKey],
+                        image_filename: storedItem.image_filename,
+                        image_display_size: storedItem.image_display_size,
+                        image_as_background: storedItem.image_as_background,
+                    };
                     form.setData('document', JSON.stringify(current, null, 2));
                 },
                 onFinish: () => setUploadingImageItemId(null),
@@ -1083,6 +1136,18 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
     function updateDocument(update: (current: MenuDocument) => MenuDocument) {
         const current = parseDocument(form.data.document);
         if (current) form.setData('document', JSON.stringify(update(current), null, 2));
+    }
+
+    function setAllMenuImagesAsBackgrounds() {
+        updateDocument((current) => ({
+            ...current,
+            items: Object.fromEntries(
+                Object.entries(current.items ?? {}).map(([itemKey, item]) => [
+                    itemKey,
+                    item.image_filename ? { ...item, image_as_background: true } : item,
+                ]),
+            ),
+        }));
     }
 
     function updateDisplay(index: number, patch: Partial<MenuDisplay>) {
@@ -1459,10 +1524,15 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                 surface_color: '#FFFFFF',
                 category_text_color: '#18181B',
                 item_name_text_color: '#18181B',
+                item_label_background_color: '#000000',
+                item_label_background_mode: 'color',
+                display_item_number: true,
                 layout: 'classic',
                 item_columns: 3,
-                speech_display_scale: 'normal',
+                speech_display_scale: 'medium',
                 customization_group_font_scale: 'small',
+                order_panel_font: defaultMenuFontId,
+                other_panel_font: defaultMenuFontId,
                 ...current.menu_settings,
                 ...patch,
             },
@@ -1505,14 +1575,16 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                     >
                         Standalone category display
                     </Link>
-                    <Link
-                        href={`${menuPath}/speakorder`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-semibold text-orange-800 underline"
-                    >
-                        Speech ordering page
-                    </Link>
+                    {voiceServicesEnabled && (
+                        <Link
+                            href={`${menuPath}/speakorder`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-orange-800 underline"
+                        >
+                            Speech ordering page
+                        </Link>
+                    )}
                     <Link
                         href={menuPath}
                         target="_blank"
@@ -1688,17 +1760,65 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                     ['surface_color', 'Surface color'],
                                     ['category_text_color', 'Category text color'],
                                     ['item_name_text_color', 'Item name text color'],
+                                    ['item_label_background_color', 'Item number and price background color'],
                                 ] as const
                             ).map(([field, label]) => (
-                                <label key={field} className="text-sm font-medium">
-                                    {label}
+                                <div key={field} className="text-sm font-medium">
+                                    <div className="flex min-h-5 items-center justify-between gap-3">
+                                        <label htmlFor={`menu-setting-${field}`}>{label}</label>
+                                        {field === 'item_label_background_color' && (
+                                            <label className="inline-flex shrink-0 items-center gap-2 font-normal">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={
+                                                        parsedDocument?.menu_settings?.item_label_background_mode ===
+                                                        'overlay'
+                                                    }
+                                                    onChange={(event) =>
+                                                        updateMenuSettings({
+                                                            item_label_background_mode: event.target.checked
+                                                                ? 'overlay'
+                                                                : 'color',
+                                                        })
+                                                    }
+                                                    className="size-4 accent-orange-700"
+                                                />
+                                                Overlay
+                                            </label>
+                                        )}
+                                    </div>
                                     <input
+                                        id={`menu-setting-${field}`}
                                         type="color"
-                                        value={parsedDocument?.menu_settings?.[field] ?? '#18181B'}
+                                        value={
+                                            parsedDocument?.menu_settings?.[field] ??
+                                            (field === 'item_label_background_color' ? '#000000' : '#18181B')
+                                        }
                                         onChange={(event) => updateMenuSettings({ [field]: event.target.value })}
                                         className="mt-1 h-11 w-full rounded-md border border-zinc-300 p-1"
                                     />
-                                </label>
+                                    {field === 'item_label_background_color' && (
+                                        <>
+                                            <span className="mt-1 block text-xs font-normal text-zinc-600">
+                                                Used at 60% opacity on tiles with Image as Background when Overlay is
+                                                off. Overlay uses the white text treatment of the item name.
+                                            </span>
+                                            <label className="mt-2 flex items-center gap-2 text-sm font-medium">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={parsedDocument?.menu_settings?.display_item_number ?? true}
+                                                    onChange={(event) =>
+                                                        updateMenuSettings({
+                                                            display_item_number: event.target.checked,
+                                                        })
+                                                    }
+                                                    className="size-4 accent-orange-700"
+                                                />
+                                                Display Menu Item #
+                                            </label>
+                                        </>
+                                    )}
+                                </div>
                             ))}
                             <label className="text-sm font-medium">
                                 Layout
@@ -1740,7 +1860,9 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                             <label className="text-sm font-medium">
                                 Menu text and tile size
                                 <select
-                                    value={parsedDocument?.menu_settings?.speech_display_scale ?? 'normal'}
+                                    value={normalizeSpeechDisplayScale(
+                                        parsedDocument?.menu_settings?.speech_display_scale,
+                                    )}
                                     onChange={(event) => {
                                         const scale = speechDisplayScaleOptions.find(
                                             (option) => option === event.target.value,
@@ -1749,9 +1871,11 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                     }}
                                     className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                 >
-                                    <option value="small">Small (fit more)</option>
-                                    <option value="normal">Normal</option>
+                                    <option value="x-small">X-Small (fit more)</option>
+                                    <option value="small">Small</option>
+                                    <option value="medium">Medium</option>
                                     <option value="large">Large</option>
+                                    <option value="x-large">X-Large</option>
                                 </select>
                                 <span className="mt-1 block text-xs font-normal text-zinc-600">
                                     Changes menu text and tile padding on speech and clickable pages.
@@ -1769,14 +1893,51 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                     }}
                                     className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                 >
-                                    <option value="small">Small</option>
-                                    <option value="medium">Medium</option>
-                                    <option value="large">Large</option>
+                                    {customizationGroupFontScaleOptions.map((scale) => (
+                                        <option key={scale} value={scale}>
+                                            {scale === 'x-small'
+                                                ? 'X-Small'
+                                                : scale === 'x-large'
+                                                  ? 'X-Large'
+                                                  : scale.charAt(0).toUpperCase() + scale.slice(1)}
+                                        </option>
+                                    ))}
                                 </select>
                                 <span className="mt-1 block text-xs font-normal text-zinc-600">
                                     Controls customization group names and choices in the item popup.
                                 </span>
                             </label>
+                            {(
+                                [
+                                    ['order_panel_font', 'Order panel font'],
+                                    ['other_panel_font', 'All other panels font'],
+                                ] as const
+                            ).map(([field, label]) => (
+                                <label key={field} className="text-sm font-medium">
+                                    {label}
+                                    <select
+                                        value={parsedDocument?.menu_settings?.[field] ?? defaultMenuFontId}
+                                        onChange={(event) =>
+                                            updateMenuSettings({ [field]: Number(event.currentTarget.value) })
+                                        }
+                                        className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
+                                    >
+                                        <option value={defaultMenuFontId}>Current app font (Instrument Sans)</option>
+                                        {menuFontGroups.map((group) => (
+                                            <optgroup key={group.label} label={group.label}>
+                                                {group.options.map((font) => (
+                                                    <option key={font.id} value={font.id}>
+                                                        {font.label}
+                                                    </option>
+                                                ))}
+                                            </optgroup>
+                                        ))}
+                                    </select>
+                                    <span className="mt-1 block text-xs font-normal text-zinc-600">
+                                        System fonts depend on the device; selected web fonts load from Google Fonts.
+                                    </span>
+                                </label>
+                            ))}
                         </div>
                     </section>
 
@@ -1852,14 +2013,31 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                     the controls below.
                                 </p>
                             </div>
-                            <button
-                                type="button"
-                                onClick={openNewItemModal}
-                                disabled={!parsedDocument}
-                                className="min-h-11 rounded-md border border-orange-700 px-4 font-semibold text-orange-800 disabled:opacity-50"
-                            >
-                                Add item
-                            </button>
+                            <div className="flex flex-wrap items-end gap-3">
+                                <div>
+                                    <button
+                                        type="button"
+                                        onClick={setAllMenuImagesAsBackgrounds}
+                                        disabled={!parsedDocument || menuPhotoCount === 0}
+                                        className="min-h-11 rounded-md border border-orange-700 px-4 font-semibold text-orange-800 disabled:opacity-50"
+                                    >
+                                        Set all as Image As Background
+                                    </button>
+                                    <p className="mt-1 text-xs text-zinc-600">
+                                        Applies to all {menuPhotoCount} items with an uploaded image in {menu.name}
+                                        only, regardless of search or category filters. Save the menu to keep this
+                                        change.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={openNewItemModal}
+                                    disabled={!parsedDocument}
+                                    className="min-h-11 rounded-md border border-orange-700 px-4 font-semibold text-orange-800 disabled:opacity-50"
+                                >
+                                    Add item
+                                </button>
+                            </div>
                         </div>
                         {itemEntries.length === 0 ? (
                             <p className="mt-4 rounded-lg bg-orange-50 p-4 text-sm text-zinc-700">
@@ -2081,7 +2259,29 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                                         </select>
                                                         <span className="mt-1 block font-normal text-zinc-600">
                                                             Off hides the image. Uploading an image selects 64 px when
-                                                            no display size has been set.
+                                                            no display size has been set. When used as a background, the
+                                                            image fills the tile regardless of this size.
+                                                        </span>
+                                                    </label>
+                                                    <label className="flex items-start gap-2 text-sm font-medium">
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={item.image_as_background ?? false}
+                                                            onChange={(event) =>
+                                                                updateItem(
+                                                                    itemKey,
+                                                                    'image_as_background',
+                                                                    event.target.checked,
+                                                                )
+                                                            }
+                                                            className="mt-1 size-4 accent-orange-700"
+                                                        />
+                                                        <span>
+                                                            Image as Background
+                                                            <span className="mt-1 block font-normal text-zinc-600">
+                                                                In the category browser, show the uploaded image behind
+                                                                the item text when its display size is not Off.
+                                                            </span>
                                                         </span>
                                                     </label>
                                                     <label className="flex items-center gap-2 pt-6 text-sm font-medium">
@@ -2499,6 +2699,10 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                 <div className="mt-6 grid gap-4 xl:grid-cols-2">
                                     {(parsedDocument?.display_settings?.displays ?? []).map((display, displayIndex) => {
                                         const categories = displayCategories(display);
+                                        const panelCount = displayPanelCount(
+                                            display,
+                                            itemEntries.map(([, item]) => item),
+                                        );
                                         return (
                                             <section
                                                 key={display.id}
@@ -2509,6 +2713,19 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                                         <h3 className="font-semibold">
                                                             Category order · Screen {display.id}
                                                         </h3>
+                                                        <p className="mt-1 text-sm text-zinc-600">
+                                                            {panelCount} item panels assigned; aim for{' '}
+                                                            {recommendedMaxScreenPanels} or fewer per screen.
+                                                        </p>
+                                                        {panelCount > recommendedMaxScreenPanels && (
+                                                            <p
+                                                                role="alert"
+                                                                className="mt-2 text-sm font-semibold text-amber-800"
+                                                            >
+                                                                This screen exceeds the recommended capacity. Split its
+                                                                item assignments across additional screens.
+                                                            </p>
+                                                        )}
                                                         <p className="mt-1 text-sm text-zinc-600">
                                                             Move categories up or down to override alphabetical order
                                                             for this screen. Speech and clickable pages use the same

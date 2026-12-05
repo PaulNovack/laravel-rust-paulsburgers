@@ -677,20 +677,38 @@ fn resolve_item_modifiers(
         requested_quantities
     };
     let mut price_delta_cents = 0;
-    for group in groups {
+    for (group_index, group) in groups.iter().enumerate() {
+        let defaults = default_selections
+            .get(group_index)
+            .map(Vec::as_slice)
+            .unwrap_or_default();
         for option in &group.options {
-            if !option.allow_multiple {
+            if option.allow_multiple {
+                let default = default_quantities
+                    .get(&option.name)
+                    .copied()
+                    .unwrap_or(option.min_quantity);
+                let quantity = quantities.get(&option.name).copied().unwrap_or(default);
+                price_delta_cents += (i64::from(quantity) - i64::from(default)) * option.price_delta_cents;
+                if validate_selections && quantity != default {
+                    customization_quantities.insert(option.name.clone(), quantity);
+                }
                 continue;
             }
-            let default = default_quantities
-                .get(&option.name)
-                .copied()
-                .unwrap_or(option.min_quantity);
-            let quantity = quantities.get(&option.name).copied().unwrap_or(default);
-            price_delta_cents += (i64::from(quantity) - i64::from(default)) * option.price_delta_cents;
-            if validate_selections && quantity != default {
-                customization_quantities.insert(option.name.clone(), quantity);
-            }
+
+            let was_selected = defaults.contains(&option.name);
+            let is_selected = if add.contains(&option.name) {
+                true
+            } else if remove.contains(&option.name) {
+                false
+            } else {
+                was_selected
+            };
+            price_delta_cents += match (was_selected, is_selected) {
+                (false, true) => option.price_delta_cents,
+                (true, false) => -option.price_delta_cents,
+                _ => 0,
+            };
         }
     }
 

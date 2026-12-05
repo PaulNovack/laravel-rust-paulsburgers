@@ -7,6 +7,13 @@ use serde::Serialize;
 use crate::models::{AdminPolicy, Order, Restaurant, User};
 use crate::services::ordering::OrderLine;
 
+#[laravel::query]
+#[derive(Serialize)]
+pub struct OrderFilters {
+    #[validate(one_of("submitted", "completed", "cancelled"))]
+    pub status: Option<String>,
+}
+
 #[derive(Serialize)]
 struct HistoricalOrder {
     id: i64,
@@ -16,11 +23,17 @@ struct HistoricalOrder {
     created_at: Timestamp,
 }
 
-pub async fn index(user: Authenticated<User>, restaurant: Restaurant) -> laravel::Result<Page> {
+pub async fn index(
+    user: Authenticated<User>,
+    restaurant: Restaurant,
+    Query(filters): Query<OrderFilters>,
+) -> laravel::Result<Page> {
     user.authorize(AdminPolicy::manage_restaurant, &restaurant).await?;
 
+    let status_filter = filters.status.clone().unwrap_or_else(|| "all".to_owned());
     let orders = Order::query()
         .filter(Order::restaurant_id.eq(restaurant.id))
+        .filter(filters.status.as_ref().map(|status| Order::status.eq(status)))
         .order_by(Order::created_at.desc())
         .order_by(Order::id.desc())
         .limit(100)
@@ -40,6 +53,6 @@ pub async fn index(user: Authenticated<User>, restaurant: Restaurant) -> laravel
 
     Ok(inertia::render(
         "Admin/Restaurants/Orders",
-        props! { restaurant, orders },
+        props! { restaurant, orders, statusFilter => status_filter },
     ))
 }

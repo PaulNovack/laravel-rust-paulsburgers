@@ -5,6 +5,9 @@ use laravel::prelude::*;
 use laravel::storage;
 use laravel::validation::InvalidInput;
 
+use laravel::config::Section;
+
+use crate::config::services::Speech;
 use crate::models::{AdminPolicy, Menu, MenuItem, Restaurant, User};
 use crate::services::menu_editor as menu_data;
 use crate::services::menu_item_images;
@@ -23,7 +26,12 @@ pub struct UploadMenuItemImage {
     image: UploadedFile,
 }
 
-pub async fn edit(user: Authenticated<User>, restaurant: Restaurant, menu: Menu) -> laravel::Result<Page> {
+pub async fn edit(
+    user: Authenticated<User>,
+    restaurant: Restaurant,
+    menu: Menu,
+    speech: Section<Speech>,
+) -> laravel::Result<Page> {
     ensure_menu_belongs_to_restaurant(&restaurant, &menu)?;
     user.authorize(AdminPolicy::manage_restaurant, &restaurant).await?;
 
@@ -32,7 +40,12 @@ pub async fn edit(user: Authenticated<User>, restaurant: Restaurant, menu: Menu)
 
     Ok(inertia::render(
         "Admin/Restaurants/MenuEditor",
-        props! { restaurant, menu, document },
+        props! {
+            restaurant,
+            menu,
+            document,
+            voiceServicesEnabled => speech.voice_services_enabled,
+        },
     ))
 }
 

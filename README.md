@@ -1,6 +1,6 @@
 # BurgerJoint
 
-BurgerJoint is a kiosk-style, voice-enabled ordering demo built with Laravel for Rust, Inertia, React, TypeScript, and Tailwind. It supports multiple restaurants and menus, touch ordering, speech-only ordering, and shopping lists.
+BurgerJoint is a kiosk-style ordering demo built with Laravel for Rust, Inertia, React, TypeScript, and Tailwind. It supports multiple restaurants and menus, touch ordering, optional speech services, and shopping lists.
 
 ## Run locally
 
@@ -36,11 +36,11 @@ No `.env` setup is required for Docker. From the repository root, run this one c
 ./docker/up.sh -d
 ```
 
-The script creates a private `.env.docker` file with generated credentials if it does not already exist, then Docker Compose builds the Rust application and frontend, starts MySQL, applies migrations, seeds every restaurant and menu JSON file in `database/data/menus/` on the first setup, creates an administrator, and downloads the speech models. Neither `.env` nor `.env.docker` should be committed to the repository; `.env.example` is the local-development template. Open `http://localhost:8000`. The generated administrator email and password are printed on first run and saved in `.env.docker`. MySQL is available to host tools at `127.0.0.1:3308`; the app connects to it internally on port `3306`. The first run downloads about 200 MiB of Whisper and Piper model files and needs internet access.
+The script creates a private `.env.docker` file with generated credentials if it does not already exist, then Docker Compose builds the Rust application and frontend, starts MySQL, applies migrations, seeds every restaurant and menu JSON file in `database/data/menus/` on the first setup, and creates an administrator. Voice services are disabled by default, so the first run does not download Whisper or Piper models. To enable them, set `VOICE_SERVICES_ENABLED=true` in `.env.docker` before starting the app; the first enabled startup downloads about 200 MiB of models and needs internet access. Neither `.env` nor `.env.docker` should be committed to the repository; `.env.example` is the local-development template. Open `http://localhost:8000`. The generated administrator email and password are printed on first run and saved in `.env.docker`. MySQL is available to host tools at `127.0.0.1:3308`; the app connects to it internally on port `3306`.
 
-The app's host port defaults to `8000`; change `APP_PORT` in `.env.docker` if another local app is already using that port.
+The app's host port defaults to `8000`; change `APP_PORT` in `.env.docker` if another local app is already using that port. The same file contains `VOICE_SERVICES_ENABLED`, so you can toggle Whisper and Piper without changing source code.
 
-The named MySQL, app-storage, and menu-source volumes persist database records, speech models, uploaded images, and menu edits across restarts. Stop the services without deleting data with `docker compose --env-file .env.docker down`.
+The named MySQL, app-storage, and menu-source volumes persist database records, downloaded speech models (when enabled), uploaded images, and menu edits across restarts. Stop the services without deleting data with `docker compose --env-file .env.docker down`.
 
 To completely reset this BurgerJoint Docker installation and install it again, run:
 
@@ -64,7 +64,7 @@ Select a restaurant and menu from the home page, then open the experience that f
 | --- | --- | --- |
 | Clickable menu | `/restaurants/{restaurant}/menus/{menu}` | Customers tap menu items, choose customizations, and build an order. If screen assignments are configured, this URL uses screen 1. |
 | Category browser | `/restaurants/{restaurant}/menus/{menu}/categories` | Customers browse categories and select items from a category-first touchscreen layout. |
-| Speech ordering | `/restaurants/{restaurant}/menus/{menu}/speakorder` | A voice-focused ordering screen for spoken item and order commands. The browser needs microphone permission. |
+| Speech ordering | `/restaurants/{restaurant}/menus/{menu}/speakorder` | A voice-focused ordering screen for spoken item and order commands. Requires `VOICE_SERVICES_ENABLED=true` and browser microphone permission; otherwise this URL opens the regular touch-ordering screen. |
 | Assigned display | `/restaurants/{restaurant}/menus/{menu}/display/{display}` | Opens a configured screen by its screen number, for example `/display/2`. |
 | Rotating display | `/restaurants/{restaurant}/menus/{menu}/rotate` | Cycles through configured screens in number order on one monitor and refreshes menu data after each complete cycle. |
 
@@ -72,7 +72,9 @@ To configure monitor screens, sign in as an administrator, open a menu, and choo
 
 For several monitors above checkout, assign different items or categories to each screen and open each screen's URL on its monitor. Use **Display-only** for static menu boards; use **Clickable** on the ordering screen. If you have one monitor, open the rotation URL instead and set the rotation interval in the Screens tab (10 seconds by default; 1–300 seconds). Order state belongs to a browser session: screens that need to show the same active order must use the same browser session; separate sessions have separate orders. Static display-only boards do not need a shared order session.
 
-Pay Now saves the current cart as a submitted order with a durable order ID, then clears the active cart; it does not process a payment. Cancel order and the spoken “clear order” command save non-empty carts as cancelled orders before clearing them. Restaurant admins can browse the 100 most recent submitted and cancelled orders at `/admin/restaurants/{restaurant}/orders`. History begins when the orders migration is applied; items cleared before then cannot be recovered.
+Public kiosk pages fill the viewport and do not scroll. Menu text and item tiles resize with the available screen space; rotating displays distribute tile rows across the screen using the menu's configured column count. If content still overflows, the kiosk displays a warning recommending that items be split across screens. The Screens tab shows each screen's assigned item-panel count and warns above the recommended 15 panels per screen.
+
+Pay Now saves the current cart as a submitted order with a durable order ID, then clears the active cart; it does not process a payment. Cancel order and the spoken “clear order” command save non-empty carts as cancelled orders before clearing them. Restaurant admins can filter the 100 most recent orders by Submitted, Completed, or Cancelled at `/admin/restaurants/{restaurant}/orders` and mark submitted orders as completed. History begins when the orders migration is applied; items cleared before then cannot be recovered.
 
 In the category browser, customers can choose a category, add its items, and select customization options. Admins can open it from the menu editor’s Menu links. Each customization group has a “Read options aloud” setting; it defaults off so speech prompts do not enumerate long option lists.
 
@@ -87,6 +89,16 @@ cargo run -- menu:load nonas-italian-grill dinner-menu
 Menu item IDs must be unique across all JSON files. These IDs are internal identifiers; the app assigns display and ordering numbers sequentially from 1 across each restaurant's menus, ordered by source ID. Items can define optional customization groups and options; groups may differ by category or item and may include price adjustments. Items without groups remain uncustomizable when `item_customizations_enabled` is true. The Nona's Italian Grill menu includes priced pizza toppings and sandwich pasta substitutions; the source page does not list sandwich topping options. Its configured tax rate is 8.25% and should be confirmed with the restaurant.
 
 In the admin menu editor, each item can optionally have an **Order in category** value. Use a unique positive whole number within each category; ranked items appear first in ascending order, and unranked items follow alphabetically. Different categories may reuse the same rank.
+
+In the category browser and menu-grid displays, including rotating displays, item photos fill their tile backgrounds behind the text when **Image as Background** is enabled. In the admin menu editor, enable it per item or use **Set all as Image As Background** to set it for every item with an uploaded photo in the current menu only, regardless of search or category filters. Customers can tap anywhere on a tile to add it; items with customization options open their choices.
+
+The menu editor's **Menu text and tile size** and **Customization group font size** settings each offer X-Small, Small, Medium, Large, and X-Large. Menu text and tile sizing applies across compact and regular display layouts; customization-dialog sizing applies in both the category browser and rotating menu displays.
+
+Admins can also set the **Item number and price background color** per menu and turn on its **Overlay** toggle. When Overlay is on, item numbers and prices on tiles with **Image as Background** use a transparent background and the white text treatment of the item name. When off, the selected color is used at 60% opacity; other tiles retain the menu accent color.
+
+The same menu appearance settings include **Display Menu Item #**, which controls whether item numbers appear next to prices on the menu display. It defaults to on; turning it off hides the number while keeping prices and item sizes visible.
+
+The menu editor also provides separate **Order panel font** and **All other panels font** selectors. The default preserves the current Instrument Sans/system fallback stack. The selectors include the listed system and web fonts; selected web fonts load on demand from Google Fonts.
 
 ## Restaurant administration
 
@@ -132,7 +144,7 @@ Committed menu fixtures should include a non-empty `test_phrases` array with exa
 
 ## Speech services
 
-Whisper transcription and Piper speech synthesis run in-process. Configure `WHISPER_MODEL_PATH`, `WHISPER_THREADS`, `PIPER_MODEL_PATH`, and `PIPER_CONFIG_PATH` in `.env`; keep model files out of source control. Voice capture timing is also configurable with `VOICE_SILENCE_TIMEOUT_MS` (default `1000`), `VOICE_SILENCE_POLL_INTERVAL_MS` (default `100`), and `VOICE_MAX_SEGMENT_DURATION_MS` (default `30000`). These values must be greater than zero. The API endpoints are `POST /api/transcribe` (16-bit PCM WAV upload) and `POST /api/speak` (JSON `{ "text": "..." }`).
+Use this same codebase for both voice-enabled and touch-only deployments; no speech-specific source branch is needed. Whisper transcription and Piper speech synthesis are controlled together by `VOICE_SERVICES_ENABLED`, which defaults to `false`. When disabled, the voice UI and speech API endpoints are unavailable, and Docker skips downloading the Whisper and Piper models. Set `VOICE_SERVICES_ENABLED=true` in `.env` or `.env.docker` to enable both services; configure `WHISPER_MODEL_PATH`, `WHISPER_THREADS`, `PIPER_MODEL_PATH`, and `PIPER_CONFIG_PATH`, and keep model files out of source control. Voice capture timing is configurable with `VOICE_SILENCE_TIMEOUT_MS` (default `1000`), `VOICE_SILENCE_POLL_INTERVAL_MS` (default `100`), and `VOICE_MAX_SEGMENT_DURATION_MS` (default `30000`). These values must be greater than zero when voice services are enabled. The API endpoints are `POST /api/transcribe` (16-bit PCM WAV upload) and `POST /api/speak` (JSON `{ "text": "..." }`). Disabling the flag stops voice inference and model downloads, but the optional Rust dependencies remain compiled into the application.
 
 ## Checks
 
