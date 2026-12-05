@@ -29,6 +29,7 @@ interface EditableMenuItem {
     category: string;
     description?: string | null;
     size?: string | null;
+    order_in_group?: number | null;
     image_filename?: string | null;
     image_display_size?: string;
     price: number;
@@ -455,6 +456,11 @@ function parseDocument(source: string): MenuDocument | null {
                     (menuItem.image_display_size !== undefined &&
                         (typeof menuItem.image_display_size !== 'string' ||
                             !menuItemImageDisplaySizes.includes(menuItem.image_display_size))) ||
+                    (menuItem.order_in_group !== undefined &&
+                        menuItem.order_in_group !== null &&
+                        (typeof menuItem.order_in_group !== 'number' ||
+                            !Number.isSafeInteger(menuItem.order_in_group) ||
+                            menuItem.order_in_group < 1)) ||
                     (menuItem.customization_group_ids !== undefined &&
                         (!Array.isArray(menuItem.customization_group_ids) ||
                             menuItem.customization_group_ids.some((groupId) => typeof groupId !== 'string'))) ||
@@ -1982,6 +1988,34 @@ export default function MenuEditor({ restaurant, menu, document }: Props) {
                                                             onCommit={(value) => updateItem(itemKey, 'name', value)}
                                                             className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
                                                         />
+                                                    </label>
+                                                    <label className="text-sm font-medium">
+                                                        Order in category
+                                                        <BufferedInput
+                                                            type="number"
+                                                            min="1"
+                                                            step="1"
+                                                            value={
+                                                                item.order_in_group == null
+                                                                    ? ''
+                                                                    : String(item.order_in_group)
+                                                            }
+                                                            onCommit={(value) => {
+                                                                if (value.trim() === '') {
+                                                                    updateItem(itemKey, 'order_in_group', null);
+                                                                    return;
+                                                                }
+                                                                const order = Number(value);
+                                                                if (Number.isSafeInteger(order) && order >= 1) {
+                                                                    updateItem(itemKey, 'order_in_group', order);
+                                                                }
+                                                            }}
+                                                            className="mt-1 min-h-11 w-full rounded-md border border-zinc-300 px-3"
+                                                        />
+                                                        <span className="mt-1 block font-normal text-zinc-600">
+                                                            Lower numbers appear first. Leave blank for the existing
+                                                            alphabetical order.
+                                                        </span>
                                                     </label>
                                                     <label className="text-sm font-medium">
                                                         Type

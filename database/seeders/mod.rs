@@ -128,6 +128,8 @@ struct MenuDataItem {
     description: Option<String>,
     size: Option<String>,
     #[serde(default)]
+    order_in_group: Option<i64>,
+    #[serde(default)]
     image_filename: Option<String>,
     #[serde(default = "default_image_display_size")]
     image_display_size: String,
@@ -163,6 +165,25 @@ async fn seed_menus(filter: Option<(&str, &str)>) -> laravel::Result<()> {
                 continue;
             }
             matched_menu = true;
+        }
+        let mut group_orders = HashMap::<(&str, i64), &str>::new();
+        for item in data.items.values() {
+            if let Some(order) = item.order_in_group {
+                if order < 1 {
+                    return Err(std::io::Error::other(format!(
+                        "Menu item `{}` has a non-positive category order.",
+                        item.name
+                    ))
+                    .into());
+                }
+                if let Some(duplicate_name) = group_orders.insert((item.category.as_str(), order), &item.name) {
+                    return Err(std::io::Error::other(format!(
+                        "Category `{}` has duplicate order {order} for `{duplicate_name}` and `{}`.",
+                        item.category, item.name
+                    ))
+                    .into());
+                }
+            }
         }
         let tax_rate = data.tax_rate.to_string().parse::<laravel::numeric::Decimal>()?;
         let restaurant_slug = data.restaurant_slug.clone();
@@ -408,6 +429,7 @@ async fn seed_menus(filter: Option<(&str, &str)>) -> laravel::Result<()> {
                     category: item.category,
                     description: item.description,
                     size: item.size,
+                    order_in_group: item.order_in_group,
                     image_filename: item.image_filename,
                     image_display_size: item.image_display_size,
                     price: price,
@@ -438,6 +460,7 @@ async fn seed_menus(filter: Option<(&str, &str)>) -> laravel::Result<()> {
                     "category",
                     "description",
                     "size",
+                    "order_in_group",
                     "image_filename",
                     "image_display_size",
                     "price",

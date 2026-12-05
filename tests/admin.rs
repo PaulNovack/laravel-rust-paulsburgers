@@ -311,6 +311,7 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
                 "category": "Burgers",
                 "description": "A test item",
                 "size": null,
+                "order_in_group": 2,
                 "image_display_size": "212px",
                 "price": 12.5,
                 "toppings": ["Ranch"],
@@ -370,6 +371,22 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
         .form([("document", invalid_image_display_size.to_string().as_str())])
         .await
         .assert_redirect_back_with_errors(&["document.items.-1.image_display_size"]);
+    let mut invalid_order_in_group = document.clone();
+    invalid_order_in_group["items"]["-1"]["order_in_group"] = json!(0);
+    app.put(&edit_url)
+        .acting_as(&admin)
+        .from(&edit_url)
+        .form([("document", invalid_order_in_group.to_string().as_str())])
+        .await
+        .assert_redirect_back_with_errors(&["document.items.-1.order_in_group"]);
+    let mut duplicate_order_in_group = document.clone();
+    duplicate_order_in_group["items"]["-2"]["order_in_group"] = json!(2);
+    app.put(&edit_url)
+        .acting_as(&admin)
+        .from(&edit_url)
+        .form([("document", duplicate_order_in_group.to_string().as_str())])
+        .await
+        .assert_redirect_back_with_errors(&["document.items.-1.order_in_group", "document.items.-2.order_in_group"]);
     let mut invalid_item_columns = document.clone();
     invalid_item_columns["menu_settings"]["item_columns"] = json!(7);
     app.put(&edit_url)
@@ -449,6 +466,7 @@ async fn admins_can_edit_menu_json_and_database_items(app: Application) -> larav
         .first()
         .await?
         .unwrap();
+    assert_eq!(saved_item.order_in_group, Some(2));
     assert_eq!(
         saved_item.customization_groups.as_ref().unwrap()[0]["options"][0]["max_quantity"],
         json!(3)

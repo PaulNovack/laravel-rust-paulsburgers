@@ -7,6 +7,7 @@ use serde_json::Value;
 pub struct MenuItem {
     pub id: i64,
     pub item_number: i64,
+    pub order_in_group: Option<i64>,
     pub menu_id: Option<i64>,
     pub name: String,
     pub kind: String,

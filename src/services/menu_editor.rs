@@ -53,6 +53,8 @@ pub struct MenuDocumentItem {
     #[serde(default)]
     pub size: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub order_in_group: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub image_filename: Option<String>,
     #[serde(default = "default_image_display_size")]
     pub image_display_size: String,
@@ -673,7 +675,21 @@ fn validate(
             }
         }
     }
+    let mut group_orders = HashMap::<(&str, i64), Vec<&str>>::new();
     for (key, item) in &document.items {
+        if let Some(order) = item.order_in_group {
+            if order < 1 {
+                errors.add(
+                    format!("document.items.{key}.order_in_group"),
+                    "Order in category must be a positive whole number.",
+                );
+            } else {
+                group_orders
+                    .entry((item.category.as_str(), order))
+                    .or_default()
+                    .push(key.as_str());
+            }
+        }
         if item
             .image_filename
             .as_deref()
@@ -708,6 +724,14 @@ fn validate(
                 &mut errors,
                 format!("document.items.{key}.customization_groups"),
                 groups,
+            );
+        }
+    }
+    for item_keys in group_orders.values().filter(|item_keys| item_keys.len() > 1) {
+        for item_key in item_keys {
+            errors.add(
+                format!("document.items.{item_key}.order_in_group"),
+                "Each category order number must be unique.",
             );
         }
     }
@@ -975,6 +999,7 @@ async fn sync_database(
                 category: item.category.clone(),
                 description: item.description.clone(),
                 size: item.size.clone(),
+                order_in_group: item.order_in_group,
                 image_filename: item.image_filename.clone(),
                 image_display_size: item.image_display_size.clone(),
                 price: price,
@@ -999,6 +1024,7 @@ async fn sync_database(
                         "category",
                         "description",
                         "size",
+                        "order_in_group",
                         "image_filename",
                         "image_display_size",
                         "price",

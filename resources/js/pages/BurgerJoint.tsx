@@ -1,7 +1,13 @@
 import { Link, router } from '@inertiajs/react';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 
-import { compareMenuText, menuSectionKey, menuSectionTitle, moveNoneOptionsLast } from '../menuSections';
+import {
+    compareMenuText,
+    compareOrderInGroup,
+    menuSectionKey,
+    menuSectionTitle,
+    moveNoneOptionsLast,
+} from '../menuSections';
 import { menuDisplaySizing, type MenuDisplayScale } from '../menuDisplaySizing';
 import {
     defaultCustomizationQuantities,
@@ -19,6 +25,7 @@ import { isNonSpeechTranscription, stripTranscriptionArtifacts, transcribeAudio 
 interface MenuItem {
     id: number;
     item_number: number;
+    order_in_group: number | null;
     name: string;
     kind: string;
     category: string;
@@ -295,7 +302,10 @@ export default function BurgerJoint({
         key,
         title: menuSectionTitle(key),
         groups: groupMenuItems(displayedItems.filter((item) => menuSectionKey(item.category, item.kind) === key)).sort(
-            (left, right) => compareMenuText(left.name, right.name) || compareMenuText(left.details, right.details),
+            (left, right) =>
+                compareOrderInGroup(left.orderInGroup, right.orderInGroup) ||
+                compareMenuText(left.name, right.name) ||
+                compareMenuText(left.details, right.details),
         ),
     }));
     useEffect(
@@ -1928,6 +1938,7 @@ interface MenuItemGroup {
     key: string;
     name: string;
     details: string;
+    orderInGroup: number | null;
     items: MenuItem[];
 }
 
@@ -1940,8 +1951,14 @@ function groupMenuItems(items: MenuItem[]): MenuItemGroup[] {
         const group = groups.get(key);
         if (group) {
             group.items.push(item);
+            if (
+                item.order_in_group !== null &&
+                (group.orderInGroup === null || item.order_in_group < group.orderInGroup)
+            ) {
+                group.orderInGroup = item.order_in_group;
+            }
         } else {
-            groups.set(key, { key, name: item.name, details, items: [item] });
+            groups.set(key, { key, name: item.name, details, orderInGroup: item.order_in_group, items: [item] });
         }
     }
 

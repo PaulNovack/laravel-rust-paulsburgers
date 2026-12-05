@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 
-import { compareMenuText, moveNoneOptionsLast } from '../menuSections';
+import { compareMenuText, compareOrderInGroup, moveNoneOptionsLast } from '../menuSections';
 import { menuDisplaySizing, type MenuDisplayScale } from '../menuDisplaySizing';
 import {
     defaultCustomizationQuantities,
@@ -17,6 +17,7 @@ import {
 interface MenuItem {
     id: number;
     item_number: number;
+    order_in_group: number | null;
     name: string;
     category: string;
     description: string | null;
@@ -103,7 +104,9 @@ export default function CategoricalMenu({ restaurant, menu, menuItems, orderItem
         .filter((item) => item.category === selectedCategory)
         .sort(
             (left, right) =>
-                compareMenuText(left.name, right.name) || compareMenuText(left.size ?? '', right.size ?? ''),
+                compareOrderInGroup(left.order_in_group, right.order_in_group) ||
+                compareMenuText(left.name, right.name) ||
+                compareMenuText(left.size ?? '', right.size ?? ''),
         );
     const subtotal = orderItems.reduce((sum, line) => sum + Number(line.price) * line.quantity, 0);
     const validCustomization =

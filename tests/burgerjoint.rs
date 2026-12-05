@@ -1185,6 +1185,29 @@ async fn loading_one_menu_does_not_seed_the_other_menus(_app: Application) -> la
 }
 
 #[laravel::test]
+async fn loading_a_menu_persists_item_group_order(_app: Application) -> laravel::Result<()> {
+    app::seeders::load_menu("joes-seafood", "dinner-menu").await?;
+
+    let menu_id = seeded_menu_id("joes-seafood", "dinner-menu").await?;
+    for (name, order) in [
+        ("Monday Regular Catfish Dinner", 1),
+        ("Tuesday Butterfly Shrimp Dinner", 2),
+        ("Wednesday Combination Dinner", 3),
+        ("Thursday Regular Popcorn Shrimp Dinner", 4),
+        ("Friday Stuffed Shrimp Dinner", 5),
+    ] {
+        let item = MenuItem::query()
+            .filter(MenuItem::menu_id.eq(Some(menu_id)) & MenuItem::name.eq(name))
+            .first()
+            .await?
+            .unwrap();
+        assert_eq!(item.order_in_group, Some(order));
+    }
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn restaurant_specific_test_phrases_match_their_menu_items(app: Application) -> laravel::Result<()> {
     app.seed(app::seeders::menu).await;
 

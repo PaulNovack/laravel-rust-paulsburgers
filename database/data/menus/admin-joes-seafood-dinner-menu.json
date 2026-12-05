@@ -16,29 +16,29 @@
     "New topping"
   ],
   "modifier_aliases": {
-    "Hey now.": [
-      "Pay now"
+    "American Cheese": [
+      "american"
+    ],
+    "2 Beef Patties": [
+      "2 Beef Patties"
     ],
     "Sliced Jalapeños": [
       "sliced jalapenos",
       "sliced jalapeno"
     ],
-    "American Cheese": [
-      "american"
+    "Hey now.": [
+      "Pay now"
     ],
-    "Bacon": [
-      "Bacon"
-    ],
-    "2 Beef Patties": [
-      "2 Beef Patties"
-    ],
+    "New topping": [],
     "Swiss Cheese": [
       "swiss"
     ],
     "Extra Mustard": [
       "Extra Mustard"
     ],
-    "New topping": [],
+    "Bacon": [
+      "Bacon"
+    ],
     "Extra Mayo": [
       "extra mayonnaise"
     ]
@@ -771,7 +771,7 @@
   "display_settings": {
     "order_display_id": 1,
     "rotation_interval_seconds": 10,
-    "rotation_show_order": true,
+    "rotation_show_order": false,
     "displays": [
       {
         "id": 1,
@@ -1837,6 +1837,7 @@
       "category": "Weekday Specials",
       "description": null,
       "size": null,
+      "order_in_group": 1,
       "image_filename": "b0e0f2ae-9396-4f55-8b27-94ab5b9858e5.webp",
       "image_display_size": "212px",
       "price": 11.99,
@@ -1851,6 +1852,7 @@
       "category": "Weekday Specials",
       "description": null,
       "size": null,
+      "order_in_group": 2,
       "image_filename": "84a548f2-47cc-4671-a442-ffd004722c56.webp",
       "image_display_size": "212px",
       "price": 12.99,
@@ -1865,6 +1867,7 @@
       "category": "Weekday Specials",
       "description": null,
       "size": null,
+      "order_in_group": 3,
       "image_filename": "c15c4d63-4b86-48be-8664-7349c03aca26.webp",
       "image_display_size": "212px",
       "price": 14.99,
@@ -1882,6 +1885,7 @@
       "category": "Weekday Specials",
       "description": null,
       "size": null,
+      "order_in_group": 4,
       "image_filename": "4c52ce51-5fa6-4e09-a703-94f655103d43.webp",
       "image_display_size": "212px",
       "price": 11.99,
@@ -1896,6 +1900,7 @@
       "category": "Weekday Specials",
       "description": null,
       "size": null,
+      "order_in_group": 5,
       "image_filename": "cd814a73-1550-4e4e-823a-5e24f268eaa8.webp",
       "image_display_size": "212px",
       "price": 13.99,
